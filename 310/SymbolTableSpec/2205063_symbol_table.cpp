@@ -79,6 +79,7 @@ private:
     int total_buckets;
     symbolInfo **symbol_list;
     scopeTable *parent_scope;
+    int child_count; // tracks children created by scopetable
 
 public:
     scopeTable(int uid, int total_buckets, scopeTable *parent_scope)
@@ -91,6 +92,7 @@ public:
         {
             symbol_list[i] = nullptr;
         }
+        this->child_count = 0; // new
     }
     ~scopeTable()
     {
@@ -108,6 +110,9 @@ public:
     }
     scopeTable *getParent_scope() { return parent_scope; }
     int getUID() { return uid; }
+    void setParent_scope(scopeTable *p) { parent_scope = p; }
+    int getChildCount() { return child_count; }
+    void incrementChildCount() { child_count++; }
 
     symbolInfo *look_up(string name, bool print_found, ostream &out)
     {
@@ -198,31 +203,37 @@ public:
         return true;
     }
 
-    //xtra
-    void merge(scopeTable*other, ostream&out){
-        symbolInfo**table=other->getSymbolList();
-        for(int i=0; i<other->bucketCounts();i++){
-            symbolInfo*temp=table[i];
-            while(temp){
-                symbolInfo*copy=new symbolInfo(temp->getName(), temp->getType());
-                if(!Insert(copy, out)) delete copy;
-                temp=temp->getNext();
+    // xtra
+    void merge(scopeTable *other, ostream &out)
+    {
+        symbolInfo **table = other->getSymbolList();
+        for (int i = 0; i < other->bucketCounts(); i++)
+        {
+            symbolInfo *temp = table[i];
+            while (temp)
+            {
+                symbolInfo *copy = new symbolInfo(temp->getName(), temp->getType());
+                if (!Insert(copy, out))
+                    delete copy;
+                temp = temp->getNext();
             }
         }
     }
 
-    //extra
-    void reverseBucket(int bucket){
+    // extra
+    void reverseBucket(int bucket)
+    {
         bucket--;
-        symbolInfo*prev=nullptr;
-        symbolInfo*curr=symbol_list[bucket];
-        while(curr){
-            symbolInfo*next=curr->getNext();
+        symbolInfo *prev = nullptr;
+        symbolInfo *curr = symbol_list[bucket];
+        while (curr)
+        {
+            symbolInfo *next = curr->getNext();
             curr->setNext(prev);
-            prev=curr;
-            curr=next;
+            prev = curr;
+            curr = next;
         }
-        symbol_list[bucket]=prev;
+        symbol_list[bucket] = prev;
     }
 
     // xtra
@@ -241,12 +252,83 @@ public:
         return cnt;
     }
 
-    //extra
-    void rehash(int new_bucket){
-        symbolInfo**new_table=new symbolInfo*[new_bucket];
-        for(int i=0;i<new_bucket;i++){
-            
+    // extra
+    bool updateName(string oldname, string newname, ostream &out)
+    {
+        symbolInfo *old = look_up(oldname, false, out);
+        if (old == nullptr)
+            return false;
+        string type = old->getType();
+        Delete(oldname, out);
+        Insert(new symbolInfo(newname, type), out);
+        return true;
+    }
+
+    // extra
+    void reverseHashTable()
+    {
+        int l = 0;
+        int r = total_buckets - 1;
+        while (l < r)
+        {
+            swap(symbol_list[l], symbol_list[r]);
+            l++, r--;
         }
+    }
+
+    // extra
+    void swapbucket(int a, int b)
+    {
+        a--, b--;
+        if (a < 0 || b < 0 || a >= total_buckets || b >= total_buckets)
+            return;
+        symbolInfo *temp = symbol_list[a];
+        symbol_list[a] = symbol_list[b];
+        symbol_list[b] = temp;
+        delete temp;
+    }
+    // extra
+    void deletealt(int bucket)
+    {
+        bucket--;
+        symbolInfo *temp = symbol_list[bucket];
+        while (temp && temp->getNext())
+        {
+            symbolInfo *del = temp = temp->getNext();
+            temp->setNext(del->getNext());
+            delete del;
+            temp = temp->getNext();
+        }
+    }
+    // extra
+    void rehash(int new_bucket)
+    {
+        symbolInfo **new_table = new symbolInfo *[new_bucket];
+        for (int i = 0; i < new_bucket; i++)
+            new_table[i] == nullptr;
+        for (int i = 0; i < total_buckets; i++)
+        {
+            symbolInfo *curr = symbol_list[i];
+            while (curr != nullptr)
+            {
+                symbolInfo *next = curr->getNext();
+                curr->setNext(nullptr);
+                int buck = SDBMHash(curr->getName(), new_bucket);
+                if (new_table[buck] == nullptr)
+                    new_table[buck] == curr;
+                else
+                {
+                    symbolInfo *temp = new_table[buck];
+                    while (temp->getNext() != nullptr)
+                        temp = temp->getNext();
+                    temp->setNext(curr);
+                }
+                curr = next;
+            }
+        }
+        delete[] symbol_list;
+        symbol_list = new_table;
+        total_buckets = new_bucket;
     }
 
     // extra
@@ -273,6 +355,23 @@ public:
                     prev = temp;
                     temp = temp->getNext();
                 }
+            }
+        }
+    }
+
+    // extra
+    void printFuncs()
+    {
+        for (int i = 0; i < total_buckets; i++)
+        {
+            symbolInfo *temp = symbol_list[i];
+            while (temp)
+            {
+                if (temp->getType().find("FUNCTION") == 0)
+                {
+                    cout << temp->getName() << " " << temp->getFormattedType() << endl;
+                }
+                temp = temp->getNext();
             }
         }
     }
@@ -334,6 +433,38 @@ public:
                 collision += len - 1;
         }
         return collision;
+    }
+
+    // extra
+    void deletebucket(int bucket)
+    {
+        bucket--;
+        if (bucket < 0 || bucket >= total_buckets)
+            return;
+        symbolInfo *temp = symbol_list[bucket];
+        while (temp)
+        {
+            symbolInfo *next = temp->getNext();
+            delete temp;
+            temp = next;
+        }
+        symbol_list[bucket] = nullptr;
+    }
+
+    // extra
+    scopeTable *clone()
+    {
+        scopeTable *copy = new scopeTable(uid, total_buckets, parent_scope);
+        for (int i = 0; i < total_buckets; i++)
+        {
+            symbolInfo *temp = symbol_list[i];
+            while (temp)
+            {
+                copy->Insert(new symbolInfo(temp->getName(), temp->getType()), cout);
+                temp = temp->getNext();
+            }
+        }
+        return copy;
     }
 
     // extra: delete all symbols of a particular type
@@ -468,6 +599,42 @@ public:
         scopeTable *temp = curr_scope;
         out << "\tScopeTable# " << temp->getUID() << " removed\n";
         curr_scope = curr_scope->getParent_scope();
+        delete temp;
+    }
+
+    void merge_scope(ostream &out)
+    {
+        if (!can_exit_scope())
+            return;
+        scopeTable *parent = curr_scope->getParent_scope();
+        symbolInfo **table = curr_scope->getSymbolList();
+        for (int i = 0; i < curr_scope->bucketCounts(); i++)
+        {
+            symbolInfo *curr = table[i];
+            while (curr != nullptr)
+            {
+                if (parent->look_up(curr->getName(), false, out) != nullptr)
+                {
+                    out << "\tmerge under process is impawssible due to conflict of " << curr->getName() << "\n";
+                    return;
+                }
+                curr = curr->getNext();
+            }
+        }
+        for (int i = 0; i < curr_scope->bucketCounts(); i++)
+        {
+            symbolInfo *curr = table[i];
+            while (curr != nullptr)
+            {
+                symbolInfo *next = curr->getNext();
+                curr->setNext(nullptr);
+                parent->Insert(curr, out);
+                curr = next;
+            }
+            table[i] = nullptr;
+        }
+        scopeTable *temp = curr_scope;
+        curr_scope = parent;
         delete temp;
     }
     // modified
