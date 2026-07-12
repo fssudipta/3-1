@@ -156,7 +156,7 @@ public:
             }
             temp->setNext(symbol);
         }
-        out << "Inserted in ScopeTable# " << uid << " at position " << bucket + 1 << ", " << pos << "\n";
+        out << "\tInserted in ScopeTable# " << uid << " at position " << bucket + 1 << ", " << pos << "\n";
         return true;
     }
 
@@ -179,7 +179,7 @@ public:
                     symbol_list[bucket] = temp->getNext();
                 else
                     prev->setNext(temp->getNext());
-                out << "Deleted '" << name << "' from ScopeTable# " << uid << " at position " << bucket + 1 << ", " << pos << "\n";
+                out << "\tDeleted '" << name << "' from ScopeTable# " << uid << " at position " << bucket + 1 << ", " << pos << "\n";
                 delete temp;
                 return true;
             }
