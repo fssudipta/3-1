@@ -1,0 +1,18 @@
+.MODEL SMALL
+.STACK 100H
+.DATA
+.CODE
+
+MAIN PROC
+    MOV AX, 1
+    MOV CX, 10
+    
+TOP:
+    SHL AX, 1
+    LOOP TOP
+ 
+    MOV AH, 4CH
+    INT 21H
+    
+MAIN ENDP
+END MAIN
