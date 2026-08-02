@@ -11,7 +11,7 @@ bool is_matched=true;
 ofstream logout;
 void check_closing(char closing_char, char expected_opening){
     if(!is_matched) return;
-    if(bracket_stack.empty() || bracket_stack.top()!+expected_opening) is_matched=false;
+    if(bracket_stack.empty() || bracket_stack.top()!=expected_opening) is_matched=false;
     else bracket_stack.pop();
 }
 %}

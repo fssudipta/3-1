@@ -100,7 +100,7 @@ void validate_line(const string& line) {
         } else {
             // expected_stars < -2 means extra lines with no stars were provided
             cout << "Error at line " << line_no - 1 << ": Last line must have no stars" << endl;
-        }
+        } 
     }
     return 0;
 }
