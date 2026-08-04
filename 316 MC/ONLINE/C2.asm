@@ -1,0 +1,81 @@
+.MODEL SMALL
+.STACK 100H
+.DATA
+    ARR     DB 10 DUP(?)
+    SIZE    DB ?
+    SEARCH  DB ?
+    REPLACE DB ?
+.CODE
+
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    
+    CALL READ_DIGIT
+    MOV SIZE, AL
+    MOV CL, AL
+    MOV CH, 0    
+    
+    LEA SI, ARR
+    
+READ_ARR:
+    CALL READ_DIGIT
+    MOV [SI], AL
+    INC SI
+    LOOP READ_ARR
+    
+    CALL READ_DIGIT
+    MOV SEARCH, AL  
+    CALL READ_DIGIT
+    MOV REPLACE, AL
+    
+    MOV CL, SIZE
+    MOV CH, 0
+    LEA SI, ARR
+    
+REP_LOOP:
+    MOV AL, [SI]
+    CMP AL, SEARCH
+    JNE NO_REP
+    MOV AL, REPLACE
+    MOV [SI], AL
+NO_REP:
+    INC SI
+    LOOP REP_LOOP
+    
+    MOV CL, SIZE
+    MOV CH, 0
+    LEA SI, ARR
+    
+PRINT_LOOP:
+    MOV DL, [SI]
+    ADD DL, 30H
+    MOV AH, 2
+    INT 21H
+    MOV DL, ' '
+    MOV AH, 2
+    INT 21H
+    INC SI
+    LOOP PRINT_LOOP
+    
+    MOV AH, 4CH
+    INT 21H
+
+MAIN ENDP   
+
+    
+READ_DIGIT PROC
+RD:
+    MOV AH, 1
+    INT 21H
+    CMP AL, ' '
+    JE RD
+    CMP AL, 13
+    JE RD
+    CMP AL, 10
+    JE RD
+    SUB AL, 30H
+    RET
+READ_DIGIT ENDP
+
+END MAIN

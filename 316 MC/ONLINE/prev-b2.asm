@@ -1,0 +1,39 @@
+.MODEL SMALL
+.STACK 100H
+.DATA
+.CODE
+
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    
+    MOV BX, 253
+    MOV AX, BX
+    
+    CALL SUM_DIGITS
+    
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+
+SUM_DIGITS PROC
+    
+    CMP AX, 10
+    JL BASE_CASE
+    
+    MOV CX, 10
+    MOV DX, 0
+    DIV CX
+    
+    PUSH DX
+    CALL SUM_DIGITS
+    POP DX
+    
+    ADD AX, DX
+    RET
+    
+BASE_CASE:
+    RET
+SUM_DIGITS ENDP
+
+END MAIN
