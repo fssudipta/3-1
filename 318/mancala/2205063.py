@@ -337,6 +337,22 @@ def heuristic_5(
     )
 
 
+def furthest_valid_distance(board: List[int], player: int) -> int:
+    """
+    Return the distance of the furthest non-empty pit from the player's store.
+    This corresponds to the assignment's "furthest valid bin" factor.
+    Returns 0 if no legal move exists.
+    """
+    moves = legal_moves(board, player)
+    if not moves:
+        return 0
+    return max(
+        DIST_TO_STORE[player][i]
+        for i, pit in enumerate(PITS[player])
+        if pit in moves
+    )
+
+
 def heuristic_6(
     board: List[int],
     player: int,
@@ -355,6 +371,7 @@ def heuristic_6(
       - extra-move opportunities
       - capture potential
       - mobility
+      - furthest valid bin
       - closeness to winning
     """
     weights = weights or {}
@@ -368,6 +385,7 @@ def heuristic_6(
     w_capture_potential = weights.get("w_capture_potential", 0.65)
     w_mobility = weights.get("w_mobility", 0.12)
     w_win = weights.get("w_win", 0.35)
+    w_furthest = weights.get("w_furthest", 0.25)
 
     me = player
     opp = 1 - player
@@ -395,6 +413,9 @@ def heuristic_6(
 
     mobility_my = 0
     mobility_opp = 0
+
+    furthest_my = furthest_valid_distance(board, me)
+    furthest_opp = furthest_valid_distance(board, opp)
 
     # My side features.
     for idx, pit in enumerate(my_pits):
@@ -447,6 +468,7 @@ def heuristic_6(
         + w_capture_potential * (capture_potential_my - capture_potential_opp)
         + w_mobility * (mobility_my - mobility_opp)
         + w_win * (my_win_progress - opp_win_progress)
+        + w_furthest * (furthest_my - furthest_opp)
     )
 
     return float(score)
