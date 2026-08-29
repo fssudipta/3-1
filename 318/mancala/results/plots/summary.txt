@@ -1,0 +1,68 @@
+Mancala Experiment Summary
+============================================================
+
+--- Depth 3 ---
+  h1   vs h2   :  51- 42-  7  (win-rate h1: 51.0%)
+  h1   vs h3   :  70- 27-  3  (win-rate h1: 70.0%)
+  h1   vs h4   :  59- 35-  6  (win-rate h1: 59.0%)
+  h2   vs h3   :  56- 36-  8  (win-rate h2: 56.0%)
+  h2   vs h4   :  49- 44-  7  (win-rate h2: 49.0%)
+  h3   vs h4   :  41- 55-  4  (win-rate h3: 41.0%)
+  h4   vs h5   :  42- 53-  5  (win-rate h4: 42.0%)
+  h4   vs h6   :  57- 35-  8  (win-rate h4: 57.0%)
+  h5   vs h6   :  51- 34- 15  (win-rate h5: 51.0%)
+  h1   vs h6   :  41- 54-  5  (win-rate h1: 41.0%)
+
+--- Depth 5 ---
+  h1   vs h2   :  72- 23-  5  (win-rate h1: 72.0%)
+  h1   vs h3   :  46- 49-  5  (win-rate h1: 46.0%)
+  h1   vs h4   :  43- 49-  8  (win-rate h1: 43.0%)
+  h2   vs h3   :  43- 53-  4  (win-rate h2: 43.0%)
+  h2   vs h4   :  30- 65-  5  (win-rate h2: 30.0%)
+  h3   vs h4   :  53- 43-  4  (win-rate h3: 53.0%)
+  h4   vs h5   :  65- 33-  2  (win-rate h4: 65.0%)
+  h4   vs h6   :  48- 47-  5  (win-rate h4: 48.0%)
+  h5   vs h6   :   8- 92-  0  (win-rate h5: 8.0%)
+  h1   vs h6   :  34- 61-  5  (win-rate h1: 34.0%)
+
+--- Depth 7 ---
+  h1   vs h2   :  44- 53-  3  (win-rate h1: 44.0%)
+  h1   vs h3   :  24- 69-  7  (win-rate h1: 24.0%)
+  h1   vs h4   :  20- 74-  6  (win-rate h1: 20.0%)
+  h2   vs h3   :  40- 54-  6  (win-rate h2: 40.0%)
+  h2   vs h4   :  28- 64-  8  (win-rate h2: 28.0%)
+  h3   vs h4   :  41- 53-  6  (win-rate h3: 41.0%)
+  h4   vs h5   :  47- 48-  5  (win-rate h4: 47.0%)
+  h4   vs h6   :  51- 37- 12  (win-rate h4: 51.0%)
+  h5   vs h6   :  50- 50-  0  (win-rate h5: 50.0%)
+  h1   vs h6   :  22- 76-  2  (win-rate h1: 22.0%)
+
+--- Depth 5, NO move ordering ---
+  h1   vs h2   :  66- 31-  3  (win-rate h1: 66.0%)
+  h1   vs h3   :  47- 45-  8  (win-rate h1: 47.0%)
+  h1   vs h4   :  39- 54-  7  (win-rate h1: 39.0%)
+  h2   vs h3   :  42- 57-  1  (win-rate h2: 42.0%)
+  h2   vs h4   :  45- 50-  5  (win-rate h2: 45.0%)
+  h3   vs h4   :  34- 65-  1  (win-rate h3: 34.0%)
+  h4   vs h5   :  67- 24-  9  (win-rate h4: 67.0%)
+  h4   vs h6   :  36- 49- 15  (win-rate h4: 36.0%)
+  h5   vs h6   :   3- 97-  0  (win-rate h5: 3.0%)
+  h1   vs h6   :  29- 64-  7  (win-rate h1: 29.0%)
+
+--- Iterative deepening ---
+  h1   vs h2   :   3-  6-  1  (win-rate h1: 30.0%)
+  h1   vs h3   :   2-  8-  0  (win-rate h1: 20.0%)
+  h1   vs h4   :   1-  9-  0  (win-rate h1: 10.0%)
+  h2   vs h3   :   3-  7-  0  (win-rate h2: 30.0%)
+  h2   vs h4   :   2-  8-  0  (win-rate h2: 20.0%)
+  h3   vs h4   :   3-  7-  0  (win-rate h3: 30.0%)
+  h4   vs h5   :   2-  8-  0  (win-rate h4: 20.0%)
+  h4   vs h6   :   3-  7-  0  (win-rate h4: 30.0%)
+  h5   vs h6   :   3-  7-  0  (win-rate h5: 30.0%)
+  h1   vs h6   :   1-  9-  0  (win-rate h1: 10.0%)
+
+--- Search strategies ---
+  depth 3 vs depth 5: 0-27-3  (avg nodes 69)
+  depth 5 vs depth 7: 6-24-0  (avg nodes 276)
+  no ordering vs ordering: 13-15-2  (avg nodes 73)
+  iterative deepening vs fixed: 10-18-2  (avg nodes 2844)

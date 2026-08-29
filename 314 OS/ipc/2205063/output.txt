@@ -1,0 +1,52 @@
+Operative 12 has arrived at typewriting station at time 5
+Operative 14 has arrived at typewriting station at time 6
+Operative 8 has arrived at typewriting station at time 7
+Operative 2 has arrived at typewriting station at time 8
+Operative 6 has arrived at typewriting station at time 8
+Operative 13 has arrived at typewriting station at time 8
+Operative 1 has arrived at typewriting station at time 9
+Operative 10 has arrived at typewriting station at time 9
+Operative 11 has arrived at typewriting station at time 9
+Operative 15 has arrived at typewriting station at time 9
+Operative 7 has arrived at typewriting station at time 10
+Operative 4 has arrived at typewriting station at time 11
+Operative 3 has arrived at typewriting station at time 11
+Intelligence Staff 1 began reviewing logbook at time 11. Operations completed = 0
+Operative 9 has arrived at typewriting station at time 11
+Intelligence Staff 2 began reviewing logbook at time 12. Operations completed = 0
+Operative 5 has arrived at typewriting station at time 14
+Operative 12 has completed document recreation at time 16
+Operative 14 has completed document recreation at time 17
+Operative 13 has completed document recreation at time 19
+Operative 11 has completed document recreation at time 20
+Intelligence Staff 1 began reviewing logbook at time 22. Operations completed = 0
+Intelligence Staff 2 began reviewing logbook at time 22. Operations completed = 0
+Operative 8 has completed document recreation at time 26
+Operative 2 has completed document recreation at time 27
+Operative 1 has completed document recreation at time 29
+Operative 15 has completed document recreation at time 30
+Unit 3 has completed document recreation phase at time 30
+Unit 3 has completed intelligence distribution at time 33
+Intelligence Staff 1 began reviewing logbook at time 33. Operations completed = 1
+Intelligence Staff 2 began reviewing logbook at time 34. Operations completed = 1
+Operative 4 has completed document recreation at time 36
+Operative 6 has completed document recreation at time 37
+Operative 9 has completed document recreation at time 39
+Operative 7 has completed document recreation at time 40
+Intelligence Staff 1 began reviewing logbook at time 43. Operations completed = 1
+Intelligence Staff 2 began reviewing logbook at time 47. Operations completed = 1
+Operative 10 has completed document recreation at time 47
+Unit 2 has completed document recreation phase at time 47
+Operative 5 has completed document recreation at time 49
+Operative 3 has completed document recreation at time 50
+Unit 1 has completed document recreation phase at time 50
+Unit 2 has completed intelligence distribution at time 52
+Unit 1 has completed intelligence distribution at time 55
+Intelligence Staff 1 began reviewing logbook at time 55. Operations completed = 3
+Intelligence Staff 2 began reviewing logbook at time 55. Operations completed = 3
+Intelligence Staff 1 began reviewing logbook at time 62. Operations completed = 3
+Intelligence Staff 2 began reviewing logbook at time 69. Operations completed = 3
+Intelligence Staff 1 began reviewing logbook at time 72. Operations completed = 3
+Intelligence Staff 2 began reviewing logbook at time 78. Operations completed = 3
+Intelligence Staff 2 began reviewing logbook at time 86. Operations completed = 3
+Intelligence Staff 1 began reviewing logbook at time 88. Operations completed = 3

@@ -1,0 +1,26 @@
+# Human vs AI
+python3 2205063.py --mode human
+
+# H6 vs H4
+python3 2205063.py --mode demo --h1 h6 --h2 h4 --depth 5
+
+# H1 vs H6
+python3 2205063.py --mode demo --h1 h1 --h2 h6 --depth 5
+
+# H4 vs H4, depth 3
+python3 2205063.py --mode demo --h1 h4 --h2 h4 --depth 3
+
+# H4 vs H4, depth 5
+python3 2205063.py --mode demo --h1 h4 --h2 h4 --depth 5
+
+# H4 vs H6, depth 5, iterative deepening
+python3 2205063.py --mode demo --h1 h4 --h2 h6 --depth 5 --use-id
+
+# H4 vs H6, depth 5, WITHOUT move ordering
+python3 2205063.py --mode demo --h1 h4 --h2 h6 --depth 5 --no-move-ordering
+
+# H4 vs H6, depth 5, 0.8-second time limit
+python3 2205063.py --mode demo --h1 h4 --h2 h6 --depth 5 --time-limit 0.8
+
+# Reproducible run
+python3 2205063.py --mode demo --h1 h4 --h2 h6 --depth 5 --seed 42

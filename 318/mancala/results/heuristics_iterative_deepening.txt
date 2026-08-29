@@ -1,0 +1,57 @@
+======================================================================
+Heuristic Tournament
+======================================================================
+
+h1 vs h2 | 10 games | depth 5
+  completed 10/10 games ...
+  h1:   3 | h2:   6 | draws:   1 | win-rate h1: 30.0% | avg nodes: 5564
+
+h1 vs h3 | 10 games | depth 5
+  completed 10/10 games ...
+  h1:   2 | h3:   8 | draws:   0 | win-rate h1: 20.0% | avg nodes: 556
+
+h1 vs h4 | 10 games | depth 5
+  completed 10/10 games ...
+  h1:   1 | h4:   9 | draws:   0 | win-rate h1: 10.0% | avg nodes: 240
+
+h2 vs h3 | 10 games | depth 5
+  completed 10/10 games ...
+  h2:   3 | h3:   7 | draws:   0 | win-rate h2: 30.0% | avg nodes: 4894
+
+h2 vs h4 | 10 games | depth 5
+  completed 10/10 games ...
+  h2:   2 | h4:   8 | draws:   0 | win-rate h2: 20.0% | avg nodes: 150
+
+h3 vs h4 | 10 games | depth 5
+  completed 10/10 games ...
+  h3:   3 | h4:   7 | draws:   0 | win-rate h3: 30.0% | avg nodes: 166
+
+h4 vs h5 | 10 games | depth 5
+  completed 10/10 games ...
+  h4:   2 | h5:   8 | draws:   0 | win-rate h4: 20.0% | avg nodes: 8524
+
+h4 vs h6 | 10 games | depth 5
+  completed 10/10 games ...
+  h4:   3 | h6:   7 | draws:   0 | win-rate h4: 30.0% | avg nodes: 3185
+
+h5 vs h6 | 10 games | depth 5
+  completed 10/10 games ...
+  h5:   3 | h6:   7 | draws:   0 | win-rate h5: 30.0% | avg nodes: 2685
+
+h1 vs h6 | 10 games | depth 5
+  completed 10/10 games ...
+  h1:   1 | h6:   9 | draws:   0 | win-rate h1: 10.0% | avg nodes: 76
+
+======================================================================
+Tournament Summary
+======================================================================
+h1       vs h2       :   3-  6-  1  (win-rate h1: 30.0%)
+h1       vs h3       :   2-  8-  0  (win-rate h1: 20.0%)
+h1       vs h4       :   1-  9-  0  (win-rate h1: 10.0%)
+h2       vs h3       :   3-  7-  0  (win-rate h2: 30.0%)
+h2       vs h4       :   2-  8-  0  (win-rate h2: 20.0%)
+h3       vs h4       :   3-  7-  0  (win-rate h3: 30.0%)
+h4       vs h5       :   2-  8-  0  (win-rate h4: 20.0%)
+h4       vs h6       :   3-  7-  0  (win-rate h4: 30.0%)
+h5       vs h6       :   3-  7-  0  (win-rate h5: 30.0%)
+h1       vs h6       :   1-  9-  0  (win-rate h1: 10.0%)

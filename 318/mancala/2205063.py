@@ -7,9 +7,7 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
 
-# ---------------------------------------------------------------------------
-# Constants
-# ---------------------------------------------------------------------------
+# constants
 
 NUM_PITS = 6
 TOTAL_PITS = 14  # 12 pits + 2 stores
@@ -25,9 +23,9 @@ P0_PITS = (0, 1, 2, 3, 4, 5)
 P1_PITS = (7, 8, 9, 10, 11, 12)
 PITS = (P0_PITS, P1_PITS)
 
-# Distance from each pit to its own store.
-# For player 0: pit 0 needs 6 stones to land in store, pit 5 needs 1.
-# For player 1: pit 7 needs 6 stones to land in store, pit 12 needs 1.
+# distance from each pit to its own store.
+# for player 0: pit 0 needs 6 stones to land in store, pit 5 needs 1.
+# for player 1: pit 7 needs 6 stones to land in store, pit 12 needs 1.
 DIST_TO_STORE = (
     (6, 5, 4, 3, 2, 1),
     (6, 5, 4, 3, 2, 1),
@@ -36,9 +34,7 @@ DIST_TO_STORE = (
 WIN_SCORE = 1000.0
 
 
-# ---------------------------------------------------------------------------
 # Move result
-# ---------------------------------------------------------------------------
 
 @dataclass
 class MoveResult:
@@ -48,9 +44,7 @@ class MoveResult:
     additional_move: bool  # same as extra_turn, kept for assignment wording
 
 
-# ---------------------------------------------------------------------------
-# Core Mancala rules, optimized with pure functions
-# ---------------------------------------------------------------------------
+# core Mancala rules
 
 def initial_board(stones: int = STONES_PER_PIT) -> List[int]:
     board = [stones] * TOTAL_PITS
@@ -109,23 +103,12 @@ def store_difference(board: List[int], player: int) -> int:
 def side_difference(board: List[int], player: int) -> int:
     return side_stones(board, player) - side_stones(board, 1 - player)
 
-
+# simulates a move without changing the real game object
 def apply_move(
     board: List[int],
     player: int,
     pit: int
 ) -> Tuple[List[int], int, bool, int, bool, Optional[int]]:
-    """
-    Pure move application.
-
-    Returns:
-        next_board,
-        next_player,
-        extra_turn,
-        captured_stones,
-        game_over,
-        winner
-    """
     if pit not in PITS[player] or board[pit] <= 0:
         raise ValueError(f"Illegal move: pit {pit} for player {player}")
 
@@ -141,22 +124,24 @@ def apply_move(
     captured = 0
     extra_turn = False
 
-    # Sow stones.
+    # sow stones, move in a direction
     while stones > 0:
         pos = (pos + 1) % TOTAL_PITS
 
-        # Do not drop stones into opponent's store.
+        # wont drop stones into opponent's store
         if pos == opp_store:
             continue
 
         b[pos] += 1
         stones -= 1
 
-    # Extra turn: last stone lands in own store.
+    # extra turn: last stone lands in own store.
+    # if the final stone lands in the current player's own store, mancala grants that player another turn
+    # therefore current player remains the next player instead of switching
     if pos == my_store:
         extra_turn = True
 
-    # Capture: last stone lands in an empty own pit and opposite pit has stones.
+    # capture: last stone lands in an empty own pit and opposite pit has stones.
     elif (player == 0 and 0 <= pos < 6) or (player == 1 and 7 <= pos < 13):
         if b[pos] == 1:
             opp_pit = 12 - pos
@@ -166,6 +151,7 @@ def apply_move(
                 b[pos] = 0
                 b[opp_pit] = 0
 
+    # normally turns alternate between players 0 and 1. an extra turn is the exception: the same player moves again
     next_player = player if extra_turn else 1 - player
 
     game_over = False
@@ -191,9 +177,7 @@ def utility(board: List[int], winner: int, me: int) -> float:
     return -WIN_SCORE + diff
 
 
-# ---------------------------------------------------------------------------
-# Heuristics
-# ---------------------------------------------------------------------------
+# heuristics
 
 def heuristic_1(
     board: List[int],
@@ -202,10 +186,6 @@ def heuristic_1(
     captured_bonus: int = 0,
     weights: Optional[Dict[str, float]] = None
 ) -> float:
-    """
-    heuristic-1:
-    stones_in_my_storage - stones_in_opponents_storage
-    """
     return float(store_difference(board, player))
 
 
@@ -216,10 +196,6 @@ def heuristic_2(
     captured_bonus: int = 0,
     weights: Optional[Dict[str, float]] = None
 ) -> float:
-    """
-    heuristic-2:
-    W1 * storage_difference + W2 * side_stone_difference
-    """
     weights = weights or {}
     w1 = weights.get("w1", 1.0)
     w2 = weights.get("w2", 0.5)
@@ -237,16 +213,6 @@ def heuristic_3(
     captured_bonus: int = 0,
     weights: Optional[Dict[str, float]] = None
 ) -> float:
-    """
-    heuristic-3:
-    W1 * storage_difference
-    + W2 * side_stone_difference
-    + W3 * additional_move_earned
-
-    extra_bonus is already signed:
-      +1 if I earned the extra move,
-      -1 if opponent earned it.
-    """
     weights = weights or {}
     w1 = weights.get("w1", 1.0)
     w2 = weights.get("w2", 0.4)
@@ -263,17 +229,7 @@ def heuristic_4(
     captured_bonus: int = 0,
     weights: Optional[Dict[str, float]] = None
 ) -> float:
-    """
-    heuristic-4:
-    W1 * storage_difference
-    + W2 * side_stone_difference
-    + W3 * additional_move_earned
-    + W4 * stones_captured
 
-    captured_bonus is already signed:
-      +captured if I captured,
-      -captured if opponent captured.
-    """
     weights = weights or {}
     w1 = weights.get("w1", 1.0)
     w2 = weights.get("w2", 0.3)
@@ -292,13 +248,9 @@ def heuristic_5(
     weights: Optional[Dict[str, float]] = None
 ) -> float:
     """
-    Extra heuristic:
-    heuristic-4 + mobility + capture potential.
-
-    Mobility:
-        number of non-empty pits on my side vs opponent side.
-
-    Capture potential:
+    extra heuristic: heuristic-4 + mobility + capture potential.
+    mobility: number of non-empty pits on my side vs opponent side.
+    capture potential:
         empty own pits with stones opposite are potential capture opportunities.
         empty opponent pits with stones opposite are opponent opportunities.
     """
@@ -339,9 +291,8 @@ def heuristic_5(
 
 def furthest_valid_distance(board: List[int], player: int) -> int:
     """
-    Return the distance of the furthest non-empty pit from the player's store.
-    This corresponds to the assignment's "furthest valid bin" factor.
-    Returns 0 if no legal move exists.
+    return the distance of the furthest non-empty pit from the player's store.
+    This corresponds to the assignment's "furthest valid bin" factor. returns 0 if no legal move exists.
     """
     moves = legal_moves(board, player)
     if not moves:
@@ -361,7 +312,7 @@ def heuristic_6(
     weights: Optional[Dict[str, float]] = None
 ) -> float:
     """
-    Advanced heuristic using several factors from the assignment:
+    advanced heuristic using several factors from the assignment:
       - storage difference
       - side stone difference
       - extra move earned
@@ -425,19 +376,18 @@ def heuristic_6(
         if stones > 0:
             mobility_my += 1
 
-            # Stones that can be moved without immediately overflowing
-            # past my own store are considered "close" to my storage.
+            # stones that can be moved without immediately overflowing past my own store are considered "close" to my storage
             close_my += stones if stones <= dist else dist
 
-            # If this pit were chosen now, the last stone would land in my store.
+            # if this pit were chosen now, the last stone would land in my store
             if stones == dist:
                 extra_chance_my += 1
         else:
-            # Empty pit with stones opposite: possible future capture.
+            # empty pit with stones opposite: possible future capture
             if board[12 - pit] > 0:
                 capture_potential_my += 1
 
-    # Opponent side features.
+    # opponent side features
     for idx, pit in enumerate(opp_pits):
         stones = board[pit]
         dist = opp_dists[idx]
@@ -452,8 +402,8 @@ def heuristic_6(
             if board[12 - pit] > 0:
                 capture_potential_opp += 1
 
-    # Closeness to winning.
-    # Half of all stones is 24. Start rewarding progress a little before 24.
+    # closeness to winning.
+    # half of all stones is 24. start rewarding progress a little before 24.
     progress_window = 6
     my_win_progress = max(0, my_store - (HALF_STONES - progress_window))
     opp_win_progress = max(0, opp_store - (HALF_STONES - progress_window))
@@ -495,12 +445,8 @@ def evaluate_board(
     last_captured: int = 0
 ) -> float:
     """
-    Evaluate board from the perspective of `player`.
-
-    Important:
-      additional_move_earned and stones_captured must be signed.
-      If the opponent earned the extra move or captured stones,
-      that should hurt the evaluation for `player`.
+    evaluate board from the perspective of `player`. additional_move_earned and stones_captured must be signed.
+    If the opponent earned the extra move or captured stones, that should hurt the evaluation for `player`.
     """
     extra_bonus = 0.0
     captured_bonus = 0
@@ -518,9 +464,7 @@ def evaluate_board(
     return float(heuristic_fn(board, player, extra_bonus, captured_bonus, weights))
 
 
-# ---------------------------------------------------------------------------
-# Game state wrapper for interactive play and experiments
-# ---------------------------------------------------------------------------
+# game state wrapper for interactive play and experiments
 
 class Mancala:
     def __init__(self, stones_per_pit: int = STONES_PER_PIT):
@@ -586,15 +530,12 @@ class Mancala:
         )
 
 
-# ---------------------------------------------------------------------------
-# Minimax player with alpha-beta pruning
-# ---------------------------------------------------------------------------
+# minimax player with alpha-beta pruning
 
 class MinimaxPlayer:
     """
-    Minimax with alpha-beta pruning.
-
-    Features:
+    minimax with alpha-beta pruning.
+    features are such:
       - fixed depth or iterative deepening
       - move ordering
       - time limit cutoff
@@ -626,9 +567,7 @@ class MinimaxPlayer:
         self.deadline = float("inf")
         self.last_best_move: Optional[int] = None
 
-    # -----------------------------------------------------------------------
-    # Public API
-    # -----------------------------------------------------------------------
+    # public API
 
     def choose_move(self, game: Mancala) -> int:
         self.nodes_expanded = 0
@@ -658,9 +597,7 @@ class MinimaxPlayer:
         move, _, _ = self._search_root(board, player, self.depth)
         return move
 
-    # -----------------------------------------------------------------------
-    # Iterative deepening
-    # -----------------------------------------------------------------------
+    # iterative deepening
 
     def _iterative_deepening(
         self,
@@ -680,7 +617,7 @@ class MinimaxPlayer:
                 best_move = move
                 self.last_best_move = move
 
-                # If a forced win is found, stop searching deeper.
+                # if a forced win is found, stop searching deeper
                 if score >= WIN_SCORE - 50:
                     break
             else:
@@ -691,9 +628,7 @@ class MinimaxPlayer:
 
         return best_move
 
-    # -----------------------------------------------------------------------
-    # Root search
-    # -----------------------------------------------------------------------
+    # root search
 
     def _search_root(
         self,
@@ -772,9 +707,7 @@ class MinimaxPlayer:
 
         return best_move, completed, best_score
 
-    # -----------------------------------------------------------------------
-    # Alpha-beta minimax
-    # -----------------------------------------------------------------------
+    # alpha-beta minimax
 
     def _alphabeta(
         self,
@@ -887,9 +820,7 @@ class MinimaxPlayer:
 
             return value
 
-    # -----------------------------------------------------------------------
-    # Move generation and ordering
-    # -----------------------------------------------------------------------
+    # move generation and ordering
 
     def _generate_children(
         self,
@@ -957,14 +888,13 @@ class MinimaxPlayer:
         winner: Optional[int]
     ) -> float:
         """
-        Move ordering heuristic.
-
-        Priorities:
-          1. Immediate winning moves.
-          2. Extra turns.
-          3. Captures.
-          4. Storage advantage for the player making the move.
-          5. Furthest valid bin from storage, as suggested in the assignment.
+        move ordering heuristic.
+        priorities are such:
+          1. immediate winning moves.
+          2. extra turns.
+          3. captures.
+          4. storage advantage for the player making the move.
+          5. furthest valid bin from storage, as suggested in the assignment.
         """
         score = 0.0
 
@@ -982,9 +912,9 @@ class MinimaxPlayer:
 
         score += 4.0 * store_difference(child_board, player)
 
-        # Prefer pits farther from own storage.
-        # Player 0 store is index 6, so pit 0 is farthest.
-        # Player 1 store is index 13, so pit 7 is farthest.
+        # prefer pits farther from own storage.
+        # player 0 store is index 6, so pit 0 is farthest
+        # player 1 store is index 13, so pit 7 is farthest.
         if player == 0:
             score += 6 - move
         else:
@@ -993,9 +923,7 @@ class MinimaxPlayer:
         return score
 
 
-# ---------------------------------------------------------------------------
-# Random and human players
-# ---------------------------------------------------------------------------
+# random and human players
 
 class RandomPlayer:
     def __init__(self, player_id: int):
@@ -1031,10 +959,8 @@ class HumanPlayer:
                 return legal[0]
 
 
-# ---------------------------------------------------------------------------
-# Game runner
-# ---------------------------------------------------------------------------
-
+# game runner
+\
 def play_game(
     player0,
     player1,
@@ -1081,9 +1007,7 @@ def play_game(
     return game.winner, game.board
 
 
-# ---------------------------------------------------------------------------
-# Experiments
-# ---------------------------------------------------------------------------
+# experiments
 
 def run_experiment(
     heuristic_a: str,
@@ -1101,9 +1025,7 @@ def run_experiment(
     verbose: bool = False
 ) -> Dict:
     """
-    Run computer vs computer games.
-
-    To reduce first-move advantage, heuristic A and heuristic B alternate sides.
+    run computer vs computer games. to reduce first-move advantage, heuristic A and heuristic B alternate sides.
     """
     if games <= 0:
         return {
@@ -1271,13 +1193,7 @@ def run_search_experiments(
     verbose: bool = False
 ) -> None:
     """
-    Experiments for search strategies:
-      - varying depth
-      - move ordering ON/OFF
-      - iterative deepening vs fixed depth
-
-    These use the same heuristic on both sides so that the effect
-    comes mainly from the search strategy.
+    experiments for search strategies: varying depth, move ordering ON/OFF, iterative deepening vs fixed depth
     """
     print("=" * 70)
     print("Search Strategy Experiments")
@@ -1317,9 +1233,7 @@ def run_search_experiments(
         )
 
 
-# ---------------------------------------------------------------------------
-# Demos
-# ---------------------------------------------------------------------------
+# demos
 
 def demo_human_vs_ai() -> None:
     print("=== Human (Player 0) vs AI (Player 1) ===")
@@ -1364,9 +1278,7 @@ def demo_ai_vs_ai(
     play_game(p0, p1, verbose=True)
 
 
-# ---------------------------------------------------------------------------
-# Main
-# ---------------------------------------------------------------------------
+# main function
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Mancala Adversarial Search")
@@ -1448,3 +1360,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
