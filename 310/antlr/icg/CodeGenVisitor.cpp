@@ -1,5 +1,6 @@
 #include "CodeGenVisitor.h"
 #include <algorithm>
+#include <cstdio>
 using namespace std;
 
 // println procedure required by the spec (UNCHANGED)
@@ -153,6 +154,7 @@ void CodeGenVisitor::generate(CSubsetParser::StartContext *tree, const string &p
     t.close();
     asmFile << OUTDEC_ASM;
     asmFile.close();
+    remove("temp.asm"); // the one permitted temp file is no longer needed
 }
 
 std::any CodeGenVisitor::visitStart(CSubsetParser::StartContext *c)
@@ -182,6 +184,8 @@ std::any CodeGenVisitor::visitVar_declaration(CSubsetParser::Var_declarationCont
 {
     vector<pair<string, int>> ds;
     collectDecls(c->declaration_list(), ds);
+    if (inFunction)
+        comment("Line " + to_string(c->getStart()->getLine()) + ": variable declaration");
     for (auto &d : ds)
     {
         VarInfo v;
@@ -248,8 +252,13 @@ std::any CodeGenVisitor::visitFunc_definition(CSubsetParser::Func_definitionCont
 
 std::any CodeGenVisitor::visitCompound_statement(CSubsetParser::Compound_statementContext *c)
 {
+    // a name declared in an inner block must stop being visible when the block ends
+    // (stack offsets stay monotonic, so the pre-computed frame size is still valid)
+    map<string, VarInfo> saved = locals;
     if (c->statements())
         visit(c->statements());
+    if (inFunction)
+        locals = saved;
     return nullptr;
 }
 std::any CodeGenVisitor::visitStatements(CSubsetParser::StatementsContext *c)
@@ -342,9 +351,12 @@ std::any CodeGenVisitor::visitStatement(CSubsetParser::StatementContext *c)
         genExprStmt(c->expression_statement(0)); // init
         string Ls = newLabel(), Lend = newLabel();
         emitLabel(Ls);
-        genExprStmt(c->expression_statement(1)); // condition
-        emit("TEST EAX, EAX");
-        emit("JE " + Lend);
+        if (c->expression_statement(1)->expression()) // empty condition == always true
+        {
+            genExprStmt(c->expression_statement(1));
+            emit("TEST EAX, EAX");
+            emit("JE " + Lend);
+        }
         visit(c->statement(0));         // body
         genExpression(c->expression()); // increment
         emit("JMP " + Ls);
@@ -390,7 +402,7 @@ void CodeGenVisitor::genAssign(CSubsetParser::VariableContext *l, CSubsetParser:
         emit("PUSH EAX");               // park the value
         genExpression(l->expression()); // index evaluated exactly once
         emit("MOV EBX, 4");
-        emit("MUL EBX");
+        emit("IMUL EBX");
         if (v.isGlobal)
             emit("MOV ESI, EAX");
         else
@@ -425,7 +437,7 @@ void CodeGenVisitor::genLoadVariable(CSubsetParser::VariableContext *v)
     {
         genExpression(v->expression());
         emit("MOV EBX, 4");
-        emit("MUL EBX");
+        emit("IMUL EBX");
         if (vi.isGlobal)
         {
             emit("MOV EBX, EAX");
@@ -456,6 +468,9 @@ void CodeGenVisitor::genLogic(CSubsetParser::Logic_expressionContext *c)
         emit("TEST EAX, EAX");
         emit((op == "&&" ? "JE " : "JNE ") + Ls); // short-circuit jump
         genRel(c->rel_expression(1));             // right only if needed
+        emit("TEST EAX, EAX");                    // normalize truthy value to exactly 0/1
+        emit("MOV EAX, 0");                       // MOV does not touch flags
+        emit("SETNE AL");
         emit("JMP " + Ln);
         emitLabel(Ls);
         emit("MOV EAX, " + string(op == "&&" ? "0" : "1"));
@@ -523,11 +538,11 @@ void CodeGenVisitor::genTerm(CSubsetParser::TermContext *c)
         genTerm(c->term());
         emit("POP EBX");
         if (op == "*")
-            emit("MUL EBX");
+            emit("IMUL EBX");
         else
         {
-            emit("XOR EDX, EDX");
-            emit("DIV EBX");
+            emit("CDQ"); // sign-extend EAX into EDX:EAX before signed division
+            emit("IDIV EBX");
             if (op == "%")
                 emit("MOV EAX, EDX");
         }
@@ -577,7 +592,7 @@ void CodeGenVisitor::genFactor(CSubsetParser::FactorContext *c)
         {
             genExpression(c->variable()->expression());
             emit("MOV EBX, 4");
-            emit("MUL EBX");
+            emit("IMUL EBX");
             if (v.isGlobal)
                 emit("MOV ESI, EAX");
             else

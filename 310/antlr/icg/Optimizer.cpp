@@ -100,15 +100,15 @@ void optimizeFile(const string &in, const string &out)
                     i += 4;
                     continue;
                 }
-                // MOV EAX,c; PUSH EAX; MOV EAX,X; POP EBX; MUL EBX
-                if (l4 == "MUL EBX")
+                // MOV EAX,c; PUSH EAX; MOV EAX,X; POP EBX; IMUL EBX
+                if (l4 == "IMUL EBX")
                 {
                     vector<string> r;
                     r.push_back("MOV EAX, " + b2);
                     if (b1 != "1")
                     {
                         r.push_back("MOV EBX, " + b1);
-                        r.push_back("MUL EBX");
+                        r.push_back("IMUL EBX");
                     } // *1 vanishes
                     for (int k = i; k < i + 5; k++)
                         dead[k] = true;
@@ -117,11 +117,11 @@ void optimizeFile(const string &in, const string &out)
                     continue;
                 }
             }
-            // MOV EAX,c; PUSH EAX; MOV EAX,X; POP EBX; XOR EDX,EDX; DIV EBX
+            // MOV EAX,c; PUSH EAX; MOV EAX,X; POP EBX; CDQ; IDIV EBX
             if (l1 == "PUSH EAX" && mov(l2, a2, b2) && a2 == "EAX" && l3 == "POP EBX" &&
-                l4 == "XOR EDX, EDX" && i + 5 < n && tr(L[i + 5]) == "DIV EBX")
+                l4 == "CDQ" && i + 5 < n && tr(L[i + 5]) == "IDIV EBX")
             {
-                vector<string> r = {"MOV EAX, " + b2, "MOV EBX, " + b1, "XOR EDX, EDX", "DIV EBX"};
+                vector<string> r = {"MOV EAX, " + b2, "MOV EBX, " + b1, "CDQ", "IDIV EBX"};
                 for (int k = i; k < i + 6; k++)
                     dead[k] = true;
                 repl[i] = r;
@@ -154,8 +154,8 @@ void optimizeFile(const string &in, const string &out)
             i++;
             continue;
         }
-        // Pattern 4: MOV r,1 / MUL r
-        if (mov(a, a1, b1) && b1 == "1" && isReg(a1) && b == "MUL " + a1)
+        // Pattern 4: MOV r,1 / IMUL r
+        if (mov(a, a1, b1) && b1 == "1" && isReg(a1) && b == "IMUL " + a1)
         {
             dead[i] = dead[i + 1] = true;
             i++;
