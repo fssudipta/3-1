@@ -402,7 +402,7 @@ void CodeGenVisitor::genAssign(CSubsetParser::VariableContext *l, CSubsetParser:
         emit("PUSH EAX");               // park the value
         genExpression(l->expression()); // index evaluated exactly once
         emit("MOV EBX, 4");
-        emit("IMUL EBX");
+        emit("MUL EBX");
         if (v.isGlobal)
             emit("MOV ESI, EAX");
         else
@@ -437,7 +437,7 @@ void CodeGenVisitor::genLoadVariable(CSubsetParser::VariableContext *v)
     {
         genExpression(v->expression());
         emit("MOV EBX, 4");
-        emit("IMUL EBX");
+        emit("MUL EBX");
         if (vi.isGlobal)
         {
             emit("MOV EBX, EAX");
@@ -538,7 +538,7 @@ void CodeGenVisitor::genTerm(CSubsetParser::TermContext *c)
         genTerm(c->term());
         emit("POP EBX");
         if (op == "*")
-            emit("IMUL EBX");
+            emit("MUL EBX");
         else
         {
             emit("CDQ"); // sign-extend EAX into EDX:EAX before signed division
@@ -592,7 +592,7 @@ void CodeGenVisitor::genFactor(CSubsetParser::FactorContext *c)
         {
             genExpression(c->variable()->expression());
             emit("MOV EBX, 4");
-            emit("IMUL EBX");
+            emit("MUL EBX");
             if (v.isGlobal)
                 emit("MOV ESI, EAX");
             else

@@ -100,15 +100,15 @@ void optimizeFile(const string &in, const string &out)
                     i += 4;
                     continue;
                 }
-                // MOV EAX,c; PUSH EAX; MOV EAX,X; POP EBX; IMUL EBX
-                if (l4 == "IMUL EBX")
+                // MOV EAX,c; PUSH EAX; MOV EAX,X; POP EBX; MUL EBX
+                if (l4 == "MUL EBX")
                 {
                     vector<string> r;
                     r.push_back("MOV EAX, " + b2);
                     if (b1 != "1")
                     {
                         r.push_back("MOV EBX, " + b1);
-                        r.push_back("IMUL EBX");
+                        r.push_back("MUL EBX");
                     } // *1 vanishes
                     for (int k = i; k < i + 5; k++)
                         dead[k] = true;
@@ -154,8 +154,8 @@ void optimizeFile(const string &in, const string &out)
             i++;
             continue;
         }
-        // Pattern 4: MOV r,1 / IMUL r
-        if (mov(a, a1, b1) && b1 == "1" && isReg(a1) && b == "IMUL " + a1)
+        // Pattern 4: MOV r,1 / MUL r
+        if (mov(a, a1, b1) && b1 == "1" && isReg(a1) && b == "MUL " + a1)
         {
             dead[i] = dead[i + 1] = true;
             i++;
