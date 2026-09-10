@@ -2,145 +2,116 @@ format ELF executable 3
 entry main
 
 segment readable writeable
-i dd 1 dup(0)
-j dd 1 dup(0)
 
 segment readable executable
+func:
+	PUSH EBP
+	MOV EBP, ESP
+	SUB ESP, 4
+; Line 3: if
+	MOV EAX, 0
+	PUSH EAX
+	MOV EAX, [EBP+8]
+	POP EBX
+	CMP EAX, EBX
+	JE L1
+	MOV EAX, 0
+	JMP L2
+L1:
+	MOV EAX, 1
+L2:
+	TEST EAX, EAX
+	JE L0
+; Line 3: return
+	MOV EAX, 0
+	JMP func_exit
+L0:
+; Line 4: expression_statement
+	MOV EAX, [EBP+8]
+	MOV [EBP-4], EAX
+; Line 5: return
+	MOV EAX, [EBP-4]
+	PUSH EAX
+	MOV EAX, 1
+	PUSH EAX
+	MOV EAX, [EBP+8]
+	POP EBX
+	SUB EAX, EBX
+	PUSH EAX
+	CALL func
+	POP EBX
+	ADD EAX, EBX
+	JMP func_exit
+func_exit:
+	ADD ESP, 4
+	POP EBP
+	RET 4
+
+func2:
+	PUSH EBP
+	MOV EBP, ESP
+	SUB ESP, 4
+; Line 10: if
+	MOV EAX, 0
+	PUSH EAX
+	MOV EAX, [EBP+8]
+	POP EBX
+	CMP EAX, EBX
+	JE L4
+	MOV EAX, 0
+	JMP L5
+L4:
+	MOV EAX, 1
+L5:
+	TEST EAX, EAX
+	JE L3
+; Line 10: return
+	MOV EAX, 0
+	JMP func2_exit
+L3:
+; Line 11: expression_statement
+	MOV EAX, [EBP+8]
+	MOV [EBP-4], EAX
+; Line 12: return
+	MOV EAX, [EBP-4]
+	PUSH EAX
+	MOV EAX, 1
+	PUSH EAX
+	MOV EAX, [EBP+8]
+	POP EBX
+	SUB EAX, EBX
+	PUSH EAX
+	CALL func
+	POP EBX
+	ADD EAX, EBX
+	JMP func2_exit
+func2_exit:
+	ADD ESP, 4
+	POP EBP
+	RET 4
+
 main:
 	PUSH EBP
 	MOV EBP, ESP
-	SUB ESP, 24
-	MOV EAX, 1
-	MOV [i], EAX
-; Line 7: println(i)
+	SUB ESP, 4
+; Line 17: expression_statement
+	MOV EAX, 7
 	PUSH EAX
-	MOV EAX, [i]
-	CALL OUTDEC
-	POP EAX
-	MOV EAX, 8
-	PUSH EAX
-	MOV EAX, 5
-	POP EBX
-	ADD EAX, EBX
-	MOV [j], EAX
-; Line 10: println(j)
-	PUSH EAX
-	MOV EAX, [j]
-	CALL OUTDEC
-	POP EAX
-	MOV EAX, [j]
-	PUSH EAX
-	MOV EAX, 2
-	POP EBX
-	MUL EBX
-	PUSH EAX
-	MOV EAX, [i]
-	POP EBX
-	ADD EAX, EBX
+	CALL func
 	MOV [EBP-4], EAX
-; Line 13: println(k)
+; Line 18: println(a)
 	PUSH EAX
 	MOV EAX, [EBP-4]
 	CALL OUTDEC
 	POP EAX
-	MOV EAX, 9
-	PUSH EAX
-	MOV EAX, [EBP-4]
-	POP EBX
-	XOR EDX, EDX
-	DIV EBX
-	MOV EAX, EDX
-	MOV [EBP-12], EAX
-; Line 16: println(m)
-	PUSH EAX
-	MOV EAX, [EBP-12]
-	CALL OUTDEC
-	POP EAX
-	MOV EAX, [EBP-8]
-	PUSH EAX
-	MOV EAX, [EBP-12]
-	POP EBX
-	CMP EAX, EBX
-	JLE L0
-	MOV EAX, 0
-	JMP L1
-L0:
-	MOV EAX, 1
-L1:
-	MOV [EBP-16], EAX
-; Line 19: println(n)
-	PUSH EAX
-	MOV EAX, [EBP-16]
-	CALL OUTDEC
-	POP EAX
-	MOV EAX, [j]
-	PUSH EAX
-	MOV EAX, [i]
-	POP EBX
-	CMP EAX, EBX
-	JNE L2
-	MOV EAX, 0
-	JMP L3
-L2:
-	MOV EAX, 1
-L3:
-	MOV [EBP-20], EAX
-; Line 22: println(o)
-	PUSH EAX
-	MOV EAX, [EBP-20]
-	CALL OUTDEC
-	POP EAX
-	MOV EAX, [EBP-16]
-	TEST EAX, EAX
-	JE L4
-	MOV EAX, [EBP-20]
-	JMP L5
-L4:
-	MOV EAX, 0
-L5:
-	MOV [EBP-24], EAX
-; Line 25: println(p)
-	PUSH EAX
-	MOV EAX, [EBP-24]
-	CALL OUTDEC
-	POP EAX
-	MOV EAX, [EBP-16]
-	TEST EAX, EAX
-	JE L6
-	MOV EAX, [EBP-20]
-	JMP L7
-L6:
-	MOV EAX, 0
-L7:
-	MOV [EBP-24], EAX
-; Line 28: println(p)
-	PUSH EAX
-	MOV EAX, [EBP-24]
-	CALL OUTDEC
-	POP EAX
-	PUSH dword [EBP-24]
-	INC dword [EBP-24]
-	POP EAX
-; Line 31: println(p)
-	PUSH EAX
-	MOV EAX, [EBP-24]
-	CALL OUTDEC
-	POP EAX
-	MOV EAX, [EBP-24]
-	NEG EAX
-	MOV [EBP-4], EAX
-; Line 34: println(k)
-	PUSH EAX
-	MOV EAX, [EBP-4]
-	CALL OUTDEC
-	POP EAX
+; Line 19: return
 	MOV EAX, 0
 	JMP main_exit
 main_exit:
 	MOV EAX, 1
 	XOR EBX, EBX
 	INT 0x80
-	ADD ESP, 24
+	ADD ESP, 4
 	POP EBP
 	RET 0
 

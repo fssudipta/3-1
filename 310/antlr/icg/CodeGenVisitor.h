@@ -10,13 +10,7 @@ using namespace std;
 
 struct VarInfo {
     bool isArray = false, isGlobal = false, isParam = false;
-    int size = 1, offset = 0;
-};
-
-struct Decl {
-    string name;
-    int size;
-    CSubsetParser::Logic_expressionContext *init;
+    int size = 1, offset = 0;   // locals: scalar offset or elem0 offset
 };
 
 class CodeGenVisitor : public CSubsetBaseVisitor {
@@ -34,7 +28,7 @@ public:
     any visitExpression_statement(CSubsetParser::Expression_statementContext *ctx) override;
 
 private:
-    ofstream asmFile, codeFile;
+    ofstream asmFile, codeFile;            // code.asm + the ONE allowed temp file
     map<string, VarInfo> globals, locals;
     string curFunc; bool inFunction = false;
     int paramCount = 0, nextLocal = -4, nextParam = 8, labelCounter = 0;
@@ -46,12 +40,10 @@ private:
     string ebpOff(int o){ return o>=0 ? "EBP+"+to_string(o) : "EBP-"+to_string(-o); }
     bool findVar(const string &n, VarInfo &v);
 
-    void genCompound(CSubsetParser::VariableContext *l, const string &op, CSubsetParser::ExpressionContext *r);
     void genExpression(CSubsetParser::ExpressionContext *e);
     void genExprStmt(CSubsetParser::Expression_statementContext *es);
-    void genAssign(CSubsetParser::VariableContext *l, CSubsetParser::ExpressionContext *r);
+    void genAssign(CSubsetParser::VariableContext *l, CSubsetParser::Logic_expressionContext *r);
     void genLogic(CSubsetParser::Logic_expressionContext *c);
-    void genAnd(CSubsetParser::And_expressionContext *c);
     void genRel(CSubsetParser::Rel_expressionContext *c);
     void genSimple(CSubsetParser::Simple_expressionContext *c);
     void genTerm(CSubsetParser::TermContext *c);

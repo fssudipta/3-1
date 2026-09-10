@@ -2,1279 +2,922 @@ Line 1: type_specifier : INT
 
 int
 
-Line 1: declaration_list : ID
+Line 1: type_specifier : INT
 
-i
+int
 
-Line 1: declaration_list : declaration_list COMMA ID
+Line 1: parameter_list : type_specifier ID
 
-i,j
-
-Line 1: var_declaration : type_specifier declaration_list SEMICOLON
-
-int i,j;
-
-Line 1: unit : var_declaration
-
-int i,j;
-
-
-Line 1: program : unit
-
-int i,j;
-
+int n
 
 Line 2: type_specifier : INT
 
 int
 
-Line 4: type_specifier : INT
-
-int
-
-Line 4: declaration_list : ID
-
-k
-
-Line 4: declaration_list : declaration_list COMMA ID
-
-k,ll
-
-Line 4: declaration_list : declaration_list COMMA ID
-
-k,ll,m
-
-Line 4: declaration_list : declaration_list COMMA ID
-
-k,ll,m,n
-
-Line 4: declaration_list : declaration_list COMMA ID
-
-k,ll,m,n,o
-
-Line 4: declaration_list : declaration_list COMMA ID
-
-k,ll,m,n,o,p
-
-Line 4: var_declaration : type_specifier declaration_list SEMICOLON
-
-int k,ll,m,n,o,p;
-
-Line 4: statement : var_declaration
-
-int k,ll,m,n,o,p;
-
-
-Line 4: statements : statement
-
-int k,ll,m,n,o,p;
-
-Line 6: variable : ID
+Line 2: declaration_list : ID
 
 i
 
-Line 6: factor : CONST_INT
+Line 2: var_declaration : type_specifier declaration_list SEMICOLON
+
+int i;
+
+Line 2: statement : var_declaration
+
+int i;
+
+
+Line 2: statements : statement
+
+int i;
+
+
+Line 3: variable : ID
+
+n
+
+Line 3: factor : variable
+
+n
+
+Line 3: unary_expression : factor
+
+n
+
+Line 3: term : unary_expression
+
+n
+
+Line 3: simple_expression : term
+
+n
+
+Line 3: factor : CONST_INT
+
+0
+
+Line 3: unary_expression : factor
+
+0
+
+Line 3: term : unary_expression
+
+0
+
+Line 3: simple_expression : term
+
+0
+
+Line 3: rel_expression : simple_expression RELOP simple_expression
+
+n==0
+
+Line 3: logic_expression : rel_expression
+
+n==0
+
+Line 3: expression : logic expression
+
+n==0
+
+Line 3: factor : CONST_INT
+
+0
+
+Line 3: unary_expression : factor
+
+0
+
+Line 3: term : unary_expression
+
+0
+
+Line 3: simple_expression : term
+
+0
+
+Line 3: rel_expression : simple_expression
+
+0
+
+Line 3: logic_expression : rel_expression
+
+0
+
+Line 3: expression : logic expression
+
+0
+
+Line 3: statement : RETURN expression SEMICOLON
+
+return 0;
+
+
+Line 3: statement : IF LPAREN expression RPAREN statement
+
+if (n==0)return 0;
+
+
+Line 3: statements : statements statement
+
+int i;
+if (n==0)return 0;
+
+
+Line 4: variable : ID
+
+i
+
+Line 4: variable : ID
+
+n
+
+Line 4: factor : variable
+
+n
+
+Line 4: unary_expression : factor
+
+n
+
+Line 4: term : unary_expression
+
+n
+
+Line 4: simple_expression : term
+
+n
+
+Line 4: rel_expression : simple_expression
+
+n
+
+Line 4: logic_expression : rel_expression
+
+n
+
+Line 4: expression : variable ASSIGNOP logic_expression
+
+i=n
+
+Line 4: expression_statement : expression SEMICOLON
+
+i=n;
+
+Line 4: statement : expression_statement
+
+i=n;
+
+
+Line 4: statements : statements statement
+
+int i;
+if (n==0)return 0;
+i=n;
+
+
+Line 5: variable : ID
+
+n
+
+Line 5: factor : variable
+
+n
+
+Line 5: unary_expression : factor
+
+n
+
+Line 5: term : unary_expression
+
+n
+
+Line 5: simple_expression : term
+
+n
+
+Line 5: factor : CONST_INT
 
 1
 
-Line 6: unary_expression : factor
+Line 5: unary_expression : factor
 
 1
 
-Line 6: term : unary_expression
+Line 5: term : unary_expression
 
 1
 
-Line 6: simple_expression : term
+Line 5: simple_expression : simple_expression ADDOP term
 
-1
+n-1
 
-Line 6: rel_expression : simple_expression
+Line 5: rel_expression : simple_expression
 
-1
+n-1
 
-Line 6: and_expression : rel_expression
+Line 5: logic_expression : rel_expression
 
-1
+n-1
 
-Line 6: logic_expression : and_expression
+Line 5: arguments : logic_expression
 
-1
+n-1
 
-Line 6: expression : logic_expression
+Line 5: argument_list : arguments
 
-1
+n-1
 
-Line 6: expression : variable ASSIGNOP expression
+Line 5: factor : ID LPAREN argument_list RPAREN
 
-i=1
+func(n-1)
 
-Line 6: expression_statement : expression SEMICOLON
+Line 5: unary_expression : factor
 
-i=1;
+func(n-1)
 
-Line 6: statement : expression_statement
+Line 5: term : unary_expression
 
-i=1;
+func(n-1)
 
+Line 5: simple_expression : term
 
-Line 6: statements : statements statement
+func(n-1)
 
-int k,ll,m,n,o,p;
-i=1;
+Line 5: variable : ID
 
-Line 7: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
+i
 
-println(i);
+Line 5: factor : variable
 
+i
 
-Line 7: statements : statements statement
+Line 5: unary_expression : factor
 
-int k,ll,m,n,o,p;
-i=1;
-println(i);
+i
 
-Line 9: variable : ID
+Line 5: term : unary_expression
 
-j
+i
 
-Line 9: factor : CONST_INT
+Line 5: simple_expression : simple_expression ADDOP term
 
-5
+func(n-1)+i
 
-Line 9: unary_expression : factor
+Line 5: rel_expression : simple_expression
 
-5
+func(n-1)+i
 
-Line 9: term : unary_expression
+Line 5: logic_expression : rel_expression
 
-5
+func(n-1)+i
 
-Line 9: simple_expression : term
+Line 5: expression : logic expression
 
-5
+func(n-1)+i
 
-Line 9: factor : CONST_INT
+Line 5: statement : RETURN expression SEMICOLON
 
-8
-
-Line 9: unary_expression : factor
-
-8
-
-Line 9: term : unary_expression
-
-8
-
-Line 9: simple_expression : simple_expression ADDOP term
-
-5+8
-
-Line 9: rel_expression : simple_expression
-
-5+8
-
-Line 9: and_expression : rel_expression
-
-5+8
-
-Line 9: logic_expression : and_expression
-
-5+8
-
-Line 9: expression : logic_expression
-
-5+8
-
-Line 9: expression : variable ASSIGNOP expression
-
-j=5+8
-
-Line 9: expression_statement : expression SEMICOLON
-
-j=5+8;
-
-Line 9: statement : expression_statement
-
-j=5+8;
+return func(n-1)+i;
 
 
-Line 9: statements : statements statement
+Line 5: statements : statements statement
 
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
+int i;
+if (n==0)return 0;
+i=n;
+return func(n-1)+i;
 
-Line 10: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
 
-println(j);
+Line 1: compound_statement : LCURL statements RCURL
+
+{
+int i;
+if (n==0)return 0;
+i=n;
+return func(n-1)+i;
+}
+
+
+
+
+ScopeTable # 1.1
+ 15 --> < i , ID > 
+ 20 --> < n , ID > 
+
+
+
+ScopeTable # 1
+ 8 --> < func , ID >
+
+
+Line 1: func_definition : type_specifier ID LPAREN parameter_list RPAREN compound_statement
+
+int func (int n){
+int i;
+if (n==0)return 0;
+i=n;
+return func(n-1)+i;
+}
+
+
+Line 1: unit : func_definition
+
+int func (int n){
+int i;
+if (n==0)return 0;
+i=n;
+return func(n-1)+i;
+}
+
+
+
+Line 1: program : unit
+
+int func (int n){
+int i;
+if (n==0)return 0;
+i=n;
+return func(n-1)+i;
+}
+
+
+
+Line 8: type_specifier : INT
+
+int
+
+Line 8: type_specifier : INT
+
+int
+
+Line 8: parameter_list : type_specifier ID
+
+int n
+
+Line 9: type_specifier : INT
+
+int
+
+Line 9: declaration_list : ID
+
+i
+
+Line 9: var_declaration : type_specifier declaration_list SEMICOLON
+
+int i;
+
+Line 9: statement : var_declaration
+
+int i;
+
+
+Line 9: statements : statement
+
+int i;
+
+
+Line 10: variable : ID
+
+n
+
+Line 10: factor : variable
+
+n
+
+Line 10: unary_expression : factor
+
+n
+
+Line 10: term : unary_expression
+
+n
+
+Line 10: simple_expression : term
+
+n
+
+Line 10: factor : CONST_INT
+
+0
+
+Line 10: unary_expression : factor
+
+0
+
+Line 10: term : unary_expression
+
+0
+
+Line 10: simple_expression : term
+
+0
+
+Line 10: rel_expression : simple_expression RELOP simple_expression
+
+n==0
+
+Line 10: logic_expression : rel_expression
+
+n==0
+
+Line 10: expression : logic expression
+
+n==0
+
+Line 10: factor : CONST_INT
+
+0
+
+Line 10: unary_expression : factor
+
+0
+
+Line 10: term : unary_expression
+
+0
+
+Line 10: simple_expression : term
+
+0
+
+Line 10: rel_expression : simple_expression
+
+0
+
+Line 10: logic_expression : rel_expression
+
+0
+
+Line 10: expression : logic expression
+
+0
+
+Line 10: statement : RETURN expression SEMICOLON
+
+return 0;
+
+
+Line 10: statement : IF LPAREN expression RPAREN statement
+
+if (n==0)return 0;
 
 
 Line 10: statements : statements statement
 
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
+int i;
+if (n==0)return 0;
 
-Line 12: variable : ID
 
-k
-
-Line 12: variable : ID
+Line 11: variable : ID
 
 i
+
+Line 11: variable : ID
+
+n
+
+Line 11: factor : variable
+
+n
+
+Line 11: unary_expression : factor
+
+n
+
+Line 11: term : unary_expression
+
+n
+
+Line 11: simple_expression : term
+
+n
+
+Line 11: rel_expression : simple_expression
+
+n
+
+Line 11: logic_expression : rel_expression
+
+n
+
+Line 11: expression : variable ASSIGNOP logic_expression
+
+i=n
+
+Line 11: expression_statement : expression SEMICOLON
+
+i=n;
+
+Line 11: statement : expression_statement
+
+i=n;
+
+
+Line 11: statements : statements statement
+
+int i;
+if (n==0)return 0;
+i=n;
+
+
+Line 12: variable : ID
+
+n
 
 Line 12: factor : variable
 
-i
+n
 
 Line 12: unary_expression : factor
 
-i
+n
 
 Line 12: term : unary_expression
 
-i
+n
 
 Line 12: simple_expression : term
 
-i
+n
 
 Line 12: factor : CONST_INT
 
-2
+1
 
 Line 12: unary_expression : factor
 
-2
+1
 
 Line 12: term : unary_expression
 
-2
-
-Line 12: variable : ID
-
-j
-
-Line 12: factor : variable
-
-j
-
-Line 12: unary_expression : factor
-
-j
-
-Line 12: term : term MULOP unary_expression
-
-2*j
+1
 
 Line 12: simple_expression : simple_expression ADDOP term
 
-i+2*j
+n-1
 
 Line 12: rel_expression : simple_expression
 
-i+2*j
+n-1
 
-Line 12: and_expression : rel_expression
+Line 12: logic_expression : rel_expression
 
-i+2*j
+n-1
 
-Line 12: logic_expression : and_expression
+Line 12: arguments : logic_expression
 
-i+2*j
+n-1
 
-Line 12: expression : logic_expression
+Line 12: argument_list : arguments
 
-i+2*j
+n-1
 
-Line 12: expression : variable ASSIGNOP expression
+Line 12: factor : ID LPAREN argument_list RPAREN
 
-k=i+2*j
+func(n-1)
 
-Line 12: expression_statement : expression SEMICOLON
+Line 12: unary_expression : factor
 
-k=i+2*j;
+func(n-1)
 
-Line 12: statement : expression_statement
+Line 12: term : unary_expression
 
-k=i+2*j;
+func(n-1)
+
+Line 12: simple_expression : term
+
+func(n-1)
+
+Line 12: variable : ID
+
+i
+
+Line 12: factor : variable
+
+i
+
+Line 12: unary_expression : factor
+
+i
+
+Line 12: term : unary_expression
+
+i
+
+Line 12: simple_expression : simple_expression ADDOP term
+
+func(n-1)+i
+
+Line 12: rel_expression : simple_expression
+
+func(n-1)+i
+
+Line 12: logic_expression : rel_expression
+
+func(n-1)+i
+
+Line 12: expression : logic expression
+
+func(n-1)+i
+
+Line 12: statement : RETURN expression SEMICOLON
+
+return func(n-1)+i;
 
 
 Line 12: statements : statements statement
 
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
+int i;
+if (n==0)return 0;
+i=n;
+return func(n-1)+i;
 
-Line 13: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
 
-println(k);
+Line 8: compound_statement : LCURL statements RCURL
 
+{
+int i;
+if (n==0)return 0;
+i=n;
+return func(n-1)+i;
+}
 
-Line 13: statements : statements statement
 
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
-println(k);
 
-Line 15: variable : ID
 
-m
+ScopeTable # 1.2
+ 15 --> < i , ID > 
+ 20 --> < n , ID > 
 
-Line 15: variable : ID
 
-k
 
-Line 15: factor : variable
+ScopeTable # 1
+ 8 --> < func , ID >
+ 28 --> < func2 , ID >
 
-k
 
-Line 15: unary_expression : factor
+Line 8: func_definition : type_specifier ID LPAREN parameter_list RPAREN compound_statement
 
-k
+int func2 (int n){
+int i;
+if (n==0)return 0;
+i=n;
+return func(n-1)+i;
+}
 
-Line 15: term : unary_expression
 
-k
+Line 8: unit : func_definition
 
-Line 15: factor : CONST_INT
+int func2 (int n){
+int i;
+if (n==0)return 0;
+i=n;
+return func(n-1)+i;
+}
 
-9
 
-Line 15: unary_expression : factor
 
-9
+Line 8: program : program unit
 
-Line 15: term : term MULOP unary_expression
+int func (int n){
+int i;
+if (n==0)return 0;
+i=n;
+return func(n-1)+i;
+}
 
-k%9
+int func2 (int n){
+int i;
+if (n==0)return 0;
+i=n;
+return func(n-1)+i;
+}
 
-Line 15: simple_expression : term
 
-k%9
 
-Line 15: rel_expression : simple_expression
+Line 15: type_specifier : INT
 
-k%9
+int
 
-Line 15: and_expression : rel_expression
+Line 16: type_specifier : INT
 
-k%9
+int
 
-Line 15: logic_expression : and_expression
+Line 16: declaration_list : ID
 
-k%9
+a
 
-Line 15: expression : logic_expression
+Line 16: var_declaration : type_specifier declaration_list SEMICOLON
 
-k%9
+int a;
 
-Line 15: expression : variable ASSIGNOP expression
+Line 16: statement : var_declaration
 
-m=k%9
+int a;
 
-Line 15: expression_statement : expression SEMICOLON
 
-m=k%9;
+Line 16: statements : statement
 
-Line 15: statement : expression_statement
+int a;
 
-m=k%9;
 
+Line 17: variable : ID
 
-Line 15: statements : statements statement
+a
 
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
-println(k);
-m=k%9;
+Line 17: factor : CONST_INT
 
-Line 16: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
+7
 
-println(m);
+Line 17: unary_expression : factor
 
+7
 
-Line 16: statements : statements statement
+Line 17: term : unary_expression
 
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
-println(k);
-m=k%9;
-println(m);
+7
 
-Line 18: variable : ID
+Line 17: simple_expression : term
 
-n
+7
 
-Line 18: variable : ID
+Line 17: rel_expression : simple_expression
 
-m
+7
 
-Line 18: factor : variable
+Line 17: logic_expression : rel_expression
 
-m
+7
 
-Line 18: unary_expression : factor
+Line 17: arguments : logic_expression
 
-m
+7
 
-Line 18: term : unary_expression
+Line 17: argument_list : arguments
 
-m
+7
 
-Line 18: simple_expression : term
+Line 17: factor : ID LPAREN argument_list RPAREN
 
-m
+func(7)
 
-Line 18: rel_expression : simple_expression
+Line 17: unary_expression : factor
 
-m
+func(7)
 
-Line 18: variable : ID
+Line 17: term : unary_expression
 
-ll
+func(7)
 
-Line 18: factor : variable
+Line 17: simple_expression : term
 
-ll
+func(7)
 
-Line 18: unary_expression : factor
+Line 17: rel_expression : simple_expression
 
-ll
+func(7)
 
-Line 18: term : unary_expression
+Line 17: logic_expression : rel_expression
 
-ll
+func(7)
 
-Line 18: simple_expression : term
+Line 17: expression : variable ASSIGNOP logic_expression
 
-ll
+a=func(7)
 
-Line 18: rel_expression : rel_expression RELOP simple_expression
+Line 17: expression_statement : expression SEMICOLON
 
-m<=ll
+a=func(7);
 
-Line 18: and_expression : rel_expression
+Line 17: statement : expression_statement
 
-m<=ll
+a=func(7);
 
-Line 18: logic_expression : and_expression
 
-m<=ll
+Line 17: statements : statements statement
 
-Line 18: expression : logic_expression
+int a;
+a=func(7);
 
-m<=ll
 
-Line 18: expression : variable ASSIGNOP expression
+Line 18: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
 
-n=m<=ll
-
-Line 18: expression_statement : expression SEMICOLON
-
-n=m<=ll;
-
-Line 18: statement : expression_statement
-
-n=m<=ll;
+println(a);
 
 
 Line 18: statements : statements statement
 
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
-println(k);
-m=k%9;
-println(m);
-n=m<=ll;
+int a;
+a=func(7);
+println(a);
 
-Line 19: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
 
-println(n);
+Line 19: factor : CONST_INT
+
+0
+
+Line 19: unary_expression : factor
+
+0
+
+Line 19: term : unary_expression
+
+0
+
+Line 19: simple_expression : term
+
+0
+
+Line 19: rel_expression : simple_expression
+
+0
+
+Line 19: logic_expression : rel_expression
+
+0
+
+Line 19: expression : logic expression
+
+0
+
+Line 19: statement : RETURN expression SEMICOLON
+
+return 0;
 
 
 Line 19: statements : statements statement
 
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
-println(k);
-m=k%9;
-println(m);
-n=m<=ll;
-println(n);
-
-Line 21: variable : ID
-
-o
-
-Line 21: variable : ID
-
-i
-
-Line 21: factor : variable
-
-i
-
-Line 21: unary_expression : factor
-
-i
-
-Line 21: term : unary_expression
-
-i
-
-Line 21: simple_expression : term
-
-i
-
-Line 21: rel_expression : simple_expression
-
-i
-
-Line 21: variable : ID
-
-j
-
-Line 21: factor : variable
-
-j
-
-Line 21: unary_expression : factor
-
-j
-
-Line 21: term : unary_expression
-
-j
-
-Line 21: simple_expression : term
-
-j
-
-Line 21: rel_expression : rel_expression RELOP simple_expression
-
-i!=j
-
-Line 21: and_expression : rel_expression
-
-i!=j
-
-Line 21: logic_expression : and_expression
-
-i!=j
-
-Line 21: expression : logic_expression
-
-i!=j
-
-Line 21: expression : variable ASSIGNOP expression
-
-o=i!=j
-
-Line 21: expression_statement : expression SEMICOLON
-
-o=i!=j;
-
-Line 21: statement : expression_statement
-
-o=i!=j;
-
-
-Line 21: statements : statements statement
-
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
-println(k);
-m=k%9;
-println(m);
-n=m<=ll;
-println(n);
-o=i!=j;
-
-Line 22: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
-
-println(o);
-
-
-Line 22: statements : statements statement
-
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
-println(k);
-m=k%9;
-println(m);
-n=m<=ll;
-println(n);
-o=i!=j;
-println(o);
-
-Line 24: variable : ID
-
-p
-
-Line 24: variable : ID
-
-n
-
-Line 24: factor : variable
-
-n
-
-Line 24: unary_expression : factor
-
-n
-
-Line 24: term : unary_expression
-
-n
-
-Line 24: simple_expression : term
-
-n
-
-Line 24: rel_expression : simple_expression
-
-n
-
-Line 24: and_expression : rel_expression
-
-n
-
-Line 24: variable : ID
-
-o
-
-Line 24: factor : variable
-
-o
-
-Line 24: unary_expression : factor
-
-o
-
-Line 24: term : unary_expression
-
-o
-
-Line 24: simple_expression : term
-
-o
-
-Line 24: rel_expression : simple_expression
-
-o
-
-Line 24: and_expression : and_expression LOGICOP rel_expression
-
-n||o
-
-Line 24: logic_expression : and_expression
-
-n||o
-
-Line 24: expression : logic_expression
-
-n||o
-
-Line 24: expression : variable ASSIGNOP expression
-
-p=n||o
-
-Line 24: expression_statement : expression SEMICOLON
-
-p=n||o;
-
-Line 24: statement : expression_statement
-
-p=n||o;
-
-
-Line 24: statements : statements statement
-
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
-println(k);
-m=k%9;
-println(m);
-n=m<=ll;
-println(n);
-o=i!=j;
-println(o);
-p=n||o;
-
-Line 25: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
-
-println(p);
-
-
-Line 25: statements : statements statement
-
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
-println(k);
-m=k%9;
-println(m);
-n=m<=ll;
-println(n);
-o=i!=j;
-println(o);
-p=n||o;
-println(p);
-
-Line 27: variable : ID
-
-p
-
-Line 27: variable : ID
-
-n
-
-Line 27: factor : variable
-
-n
-
-Line 27: unary_expression : factor
-
-n
-
-Line 27: term : unary_expression
-
-n
-
-Line 27: simple_expression : term
-
-n
-
-Line 27: rel_expression : simple_expression
-
-n
-
-Line 27: and_expression : rel_expression
-
-n
-
-Line 27: variable : ID
-
-o
-
-Line 27: factor : variable
-
-o
-
-Line 27: unary_expression : factor
-
-o
-
-Line 27: term : unary_expression
-
-o
-
-Line 27: simple_expression : term
-
-o
-
-Line 27: rel_expression : simple_expression
-
-o
-
-Line 27: and_expression : and_expression LOGICOP rel_expression
-
-n&&o
-
-Line 27: logic_expression : and_expression
-
-n&&o
-
-Line 27: expression : logic_expression
-
-n&&o
-
-Line 27: expression : variable ASSIGNOP expression
-
-p=n&&o
-
-Line 27: expression_statement : expression SEMICOLON
-
-p=n&&o;
-
-Line 27: statement : expression_statement
-
-p=n&&o;
-
-
-Line 27: statements : statements statement
-
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
-println(k);
-m=k%9;
-println(m);
-n=m<=ll;
-println(n);
-o=i!=j;
-println(o);
-p=n||o;
-println(p);
-p=n&&o;
-
-Line 28: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
-
-println(p);
-
-
-Line 28: statements : statements statement
-
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
-println(k);
-m=k%9;
-println(m);
-n=m<=ll;
-println(n);
-o=i!=j;
-println(o);
-p=n||o;
-println(p);
-p=n&&o;
-println(p);
-
-Line 30: variable : ID
-
-p
-
-Line 30: factor : variable INCOP
-
-p++
-
-Line 30: unary_expression : factor
-
-p++
-
-Line 30: term : unary_expression
-
-p++
-
-Line 30: simple_expression : term
-
-p++
-
-Line 30: rel_expression : simple_expression
-
-p++
-
-Line 30: and_expression : rel_expression
-
-p++
-
-Line 30: logic_expression : and_expression
-
-p++
-
-Line 30: expression : logic_expression
-
-p++
-
-Line 30: expression_statement : expression SEMICOLON
-
-p++;
-
-Line 30: statement : expression_statement
-
-p++;
-
-
-Line 30: statements : statements statement
-
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
-println(k);
-m=k%9;
-println(m);
-n=m<=ll;
-println(n);
-o=i!=j;
-println(o);
-p=n||o;
-println(p);
-p=n&&o;
-println(p);
-p++;
-
-Line 31: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
-
-println(p);
-
-
-Line 31: statements : statements statement
-
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
-println(k);
-m=k%9;
-println(m);
-n=m<=ll;
-println(n);
-o=i!=j;
-println(o);
-p=n||o;
-println(p);
-p=n&&o;
-println(p);
-p++;
-println(p);
-
-Line 33: variable : ID
-
-k
-
-Line 33: variable : ID
-
-p
-
-Line 33: factor : variable
-
-p
-
-Line 33: unary_expression : factor
-
-p
-
-Line 33: unary_expression : ADDOP unary_expression
-
--p
-
-Line 33: term : unary_expression
-
--p
-
-Line 33: simple_expression : term
-
--p
-
-Line 33: rel_expression : simple_expression
-
--p
-
-Line 33: and_expression : rel_expression
-
--p
-
-Line 33: logic_expression : and_expression
-
--p
-
-Line 33: expression : logic_expression
-
--p
-
-Line 33: expression : variable ASSIGNOP expression
-
-k=-p
-
-Line 33: expression_statement : expression SEMICOLON
-
-k=-p;
-
-Line 33: statement : expression_statement
-
-k=-p;
-
-
-Line 33: statements : statements statement
-
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
-println(k);
-m=k%9;
-println(m);
-n=m<=ll;
-println(n);
-o=i!=j;
-println(o);
-p=n||o;
-println(p);
-p=n&&o;
-println(p);
-p++;
-println(p);
-k=-p;
-
-Line 34: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
-
-println(k);
-
-
-Line 34: statements : statements statement
-
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
-println(k);
-m=k%9;
-println(m);
-n=m<=ll;
-println(n);
-o=i!=j;
-println(o);
-p=n||o;
-println(p);
-p=n&&o;
-println(p);
-p++;
-println(p);
-k=-p;
-println(k);
-
-Line 36: factor : CONST_INT
-
-0
-
-Line 36: unary_expression : factor
-
-0
-
-Line 36: term : unary_expression
-
-0
-
-Line 36: simple_expression : term
-
-0
-
-Line 36: rel_expression : simple_expression
-
-0
-
-Line 36: and_expression : rel_expression
-
-0
-
-Line 36: logic_expression : and_expression
-
-0
-
-Line 36: expression : logic_expression
-
-0
-
-Line 36: statement : RETURN expression SEMICOLON
-
+int a;
+a=func(7);
+println(a);
 return 0;
 
 
-Line 36: statements : statements statement
-
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
-println(k);
-m=k%9;
-println(m);
-n=m<=ll;
-println(n);
-o=i!=j;
-println(o);
-p=n||o;
-println(p);
-p=n&&o;
-println(p);
-p++;
-println(p);
-k=-p;
-println(k);
-return 0;
-
-Line 2: compound_statement : LCURL statements RCURL
+Line 15: compound_statement : LCURL statements RCURL
 
 {
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
-println(k);
-m=k%9;
-println(m);
-n=m<=ll;
-println(n);
-o=i!=j;
-println(o);
-p=n||o;
-println(p);
-p=n&&o;
-println(p);
-p++;
-println(p);
-k=-p;
-println(k);
+int a;
+a=func(7);
+println(a);
 return 0;
 }
 
 
-ScopeTable # 1.1
- 6 --> < ll , ID > 
- 17 --> < k , ID > 
- 19 --> < m , ID > 
- 20 --> < n , ID > 
- 21 --> < o , ID > 
- 22 --> < p , ID > 
+
+
+ScopeTable # 1.3
+ 7 --> < a , ID > 
+
+
 
 ScopeTable # 1
  1 --> < main , ID >
- 15 --> < i , ID > 
- 16 --> < j , ID > 
+ 8 --> < func , ID >
+ 28 --> < func2 , ID >
 
-Line 2: func_definition : type_specifier ID LPAREN RPAREN compound_statement
+
+Line 15: func_definition : type_specifier ID LPAREN RPAREN compound_statement
 
 int main(){
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
-println(k);
-m=k%9;
-println(m);
-n=m<=ll;
-println(n);
-o=i!=j;
-println(o);
-p=n||o;
-println(p);
-p=n&&o;
-println(p);
-p++;
-println(p);
-k=-p;
-println(k);
+int a;
+a=func(7);
+println(a);
 return 0;
 }
 
 
-Line 2: unit : func_definition
+Line 15: unit : func_definition
 
 int main(){
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
-println(k);
-m=k%9;
-println(m);
-n=m<=ll;
-println(n);
-o=i!=j;
-println(o);
-p=n||o;
-println(p);
-p=n&&o;
-println(p);
-p++;
-println(p);
-k=-p;
-println(k);
+int a;
+a=func(7);
+println(a);
 return 0;
 }
 
 
-Line 2: program : program unit
 
-int i,j;
+Line 15: program : program unit
+
+int func (int n){
+int i;
+if (n==0)return 0;
+i=n;
+return func(n-1)+i;
+}
+
+int func2 (int n){
+int i;
+if (n==0)return 0;
+i=n;
+return func(n-1)+i;
+}
+
 int main(){
-int k,ll,m,n,o,p;
-i=1;
-println(i);
-j=5+8;
-println(j);
-k=i+2*j;
-println(k);
-m=k%9;
-println(m);
-n=m<=ll;
-println(n);
-o=i!=j;
-println(o);
-p=n||o;
-println(p);
-p=n&&o;
-println(p);
-p++;
-println(p);
-k=-p;
-println(k);
+int a;
+a=func(7);
+println(a);
 return 0;
 }
 
@@ -1282,10 +925,14 @@ return 0;
 
 Line 1: start : program
 
+
+
 ScopeTable # 1
  1 --> < main , ID >
- 15 --> < i , ID > 
- 16 --> < j , ID > 
+ 8 --> < func , ID >
+ 28 --> < func2 , ID >
 
-Total lines: 37
+
+Total lines: 20
 Total errors: 0
+
