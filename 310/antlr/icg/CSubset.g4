@@ -48,7 +48,9 @@ type_specifier
 declaration_list
     : declaration_list COMMA ID
     | declaration_list COMMA ID LTHIRD CONST_INT RTHIRD
+    | declaration_list COMMA ID ASSIGNOP expression
     | ID
+    | ID ASSIGNOP logic_expression
     | ID LTHIRD CONST_INT RTHIRD
     ;
 
@@ -66,7 +68,13 @@ statement
     | IF LPAREN expression RPAREN statement ELSE statement
     | WHILE LPAREN expression RPAREN statement
     | PRINTLN LPAREN ID RPAREN SEMICOLON
+    | PRINTLN LPAREN println_list RPAREN SEMICOLON
     | RETURN expression SEMICOLON
+    ;
+
+println_list
+    : println_list COMMA ID
+    | ID
     ;
 
 expression_statement
@@ -81,17 +89,29 @@ variable
 
 expression
     : logic_expression
-    | variable ASSIGNOP logic_expression
+    | variable ASSIGNOP expression
+    | variable COMPOUNDOP expression
+    | expression COMMA expression
     ;
 
+//logic_expression
+//    : rel_expression
+//    | rel_expression LOGICOP rel_expression
+//    ;
+
 logic_expression
-    : rel_expression
-    | rel_expression LOGICOP rel_expression
+    : logic_expression LOGICOP and_expression
+    | and_expression
+    ;
+
+and_expression
+    : and_expression LOGICOP rel_expression
+    | rel_expression
     ;
 
 rel_expression
     : simple_expression
-    | simple_expression RELOP simple_expression
+    | rel_expression RELOP simple_expression
     ;
 
 simple_expression
@@ -107,6 +127,8 @@ term
 unary_expression
     : ADDOP unary_expression
     | NOT unary_expression
+    | INCOP variable
+    | DECOP variable
     | factor
     ;
 

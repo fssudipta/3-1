@@ -43,6 +43,8 @@ public:
 
     virtual std::any visitStatement(CSubsetParser::StatementContext *context) = 0;
 
+    virtual std::any visitPrintln_list(CSubsetParser::Println_listContext *context) = 0;
+
     virtual std::any visitExpression_statement(CSubsetParser::Expression_statementContext *context) = 0;
 
     virtual std::any visitVariable(CSubsetParser::VariableContext *context) = 0;
@@ -50,6 +52,8 @@ public:
     virtual std::any visitExpression(CSubsetParser::ExpressionContext *context) = 0;
 
     virtual std::any visitLogic_expression(CSubsetParser::Logic_expressionContext *context) = 0;
+
+    virtual std::any visitAnd_expression(CSubsetParser::And_expressionContext *context) = 0;
 
     virtual std::any visitRel_expression(CSubsetParser::Rel_expressionContext *context) = 0;
 

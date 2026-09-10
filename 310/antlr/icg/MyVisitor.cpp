@@ -1,47 +1,31 @@
 #include "MyVisitor.h"
 #include <bits/stdc++.h>
-
 using namespace std;
 
-// global flag to track if we're currently visitng a func def
 static bool g_inFuncDefinition = false;
 
 MyVisitor::MyVisitor(ofstream &log, ofstream &err, int buckets)
     : logFile(log), errorFile(err), symbolTable(buckets),
       errorCount(0), totalLines(0), skipNextCompoundScope(false) {}
 
-// BRACKETS, WORDS, STRINGS er formatter
 static string canonicalizeText(const string &input)
 {
     string out;
     bool pendingSpace = false;
     int parenDepth = 0;
-    bool inString = false;
-    bool escaped = false;
-
+    bool inString = false, escaped = false;
     auto trimTrailingSpace = [&]()
-    {
-        while (!out.empty() && (out.back() == ' ' || out.back() == '\t'))
-            out.pop_back();
-    };
-
-    // last char in this a newline?
+    { while (!out.empty() && (out.back() == ' ' || out.back() == '\t')) out.pop_back(); };
     auto lastIsNewline = [&]()
-    {
-        return !out.empty() && out.back() == '\n';
-    };
-
+    { return !out.empty() && out.back() == '\n'; };
     for (size_t i = 0; i < input.size();)
     {
         char c = input[i];
-        // ignore carriage return
         if (c == '\r')
         {
             ++i;
             continue;
         }
-
-        // handle string literals
         if (inString)
         {
             out += c;
@@ -54,8 +38,6 @@ static string canonicalizeText(const string &input)
             ++i;
             continue;
         }
-
-        // start of a string literal
         if (c == '"')
         {
             if (pendingSpace && !out.empty() && !lastIsNewline())
@@ -66,16 +48,12 @@ static string canonicalizeText(const string &input)
             ++i;
             continue;
         }
-
-        // whitespace handlers
         if (c == ' ' || c == '\t' || c == '\n')
         {
             pendingSpace = true;
             ++i;
             continue;
         }
-
-        // normalized floats
         if (isdigit(static_cast<unsigned char>(c)))
         {
             size_t j = i;
@@ -105,7 +83,7 @@ static string canonicalizeText(const string &input)
                     ss << fixed << setprecision(2) << value;
                     number = ss.str();
                 }
-                catch (...) //fallback
+                catch (...)
                 {
                 }
             }
@@ -113,20 +91,12 @@ static string canonicalizeText(const string &input)
             i = j;
             continue;
         }
-        // identifiers/keywords
-        // identifier/keyword.
         if (isalpha(static_cast<unsigned char>(c)) || c == '_')
         {
             size_t j = i + 1;
-            while (j < input.size() &&
-                   (isalnum(static_cast<unsigned char>(input[j])) ||
-                    input[j] == '_'))
-            {
+            while (j < input.size() && (isalnum(static_cast<unsigned char>(input[j])) || input[j] == '_'))
                 ++j;
-            }
             string word = input.substr(i, j - i);
-
-            // special handling for 'else' to put it on its own line
             if (word == "else")
             {
                 trimTrailingSpace();
@@ -134,14 +104,11 @@ static string canonicalizeText(const string &input)
                     out.pop_back();
                 if (!out.empty())
                     out += '\n';
-                out += "else";
-                out += '\n';
+                out += "else\n";
                 pendingSpace = false;
                 i = j;
                 continue;
             }
-
-            // standard spacing rule for identifiers
             if (pendingSpace && !out.empty() && !lastIsNewline())
             {
                 char prev = out.back();
@@ -150,23 +117,16 @@ static string canonicalizeText(const string &input)
             }
             pendingSpace = false;
             out += word;
-
-            // 'if' and 'while' need a space before the upcoming '('
             if (word == "if" || word == "while")
-            {
                 pendingSpace = true;
-            }
-
             i = j;
             continue;
         }
-
-        // parentheses: handle the pending space before printing (
         if (c == '(')
         {
             trimTrailingSpace();
             if (pendingSpace && !out.empty() && !lastIsNewline())
-                out += ' '; // then add the keyword space
+                out += ' ';
             pendingSpace = false;
             out += '(';
             ++parenDepth;
@@ -183,8 +143,6 @@ static string canonicalizeText(const string &input)
             ++i;
             continue;
         }
-
-        // brackets and commas
         if (c == '[' || c == ']')
         {
             trimTrailingSpace();
@@ -201,8 +159,6 @@ static string canonicalizeText(const string &input)
             ++i;
             continue;
         }
-
-        // semicolons end of statements
         if (c == ';')
         {
             trimTrailingSpace();
@@ -213,13 +169,10 @@ static string canonicalizeText(const string &input)
             ++i;
             continue;
         }
-
-        // curly braces
         if (c == '{')
         {
             trimTrailingSpace();
-            out += '{';
-            out += '\n';
+            out += "{\n";
             pendingSpace = false;
             ++i;
             continue;
@@ -231,14 +184,11 @@ static string canonicalizeText(const string &input)
                 out.pop_back();
             if (!out.empty())
                 out += '\n';
-            out += '}';
-            out += '\n';
+            out += "}\n";
             pendingSpace = false;
             ++i;
             continue;
         }
-
-        // operators, no spaces around them
         if (string("=+-*/%<>!&|").find(c) != string::npos)
         {
             trimTrailingSpace();
@@ -247,15 +197,11 @@ static string canonicalizeText(const string &input)
             ++i;
             continue;
         }
-
-        // fallback
         if (pendingSpace)
             pendingSpace = false;
         out += c;
         ++i;
     }
-
-    // final cleanup
     trimTrailingSpace();
     while (!out.empty() && out.back() == '\n')
         out.pop_back();
@@ -266,12 +212,10 @@ static string ruleText(antlr4::ParserRuleContext *ctx)
 {
     if (!ctx || !ctx->getStart() || !ctx->getStop())
         return "";
-    string raw = ctx->getStart()->getInputStream()->getText(
-        antlr4::misc::Interval(ctx->getStart()->getStartIndex(), ctx->getStop()->getStopIndex()));
+    string raw = ctx->getStart()->getInputStream()->getText(antlr4::misc::Interval(ctx->getStart()->getStartIndex(), ctx->getStop()->getStopIndex()));
     return canonicalizeText(raw);
 }
 
-// blank line fixed, left recursive program rules
 static string buildProgramText(CSubsetParser::ProgramContext *ctx)
 {
     string unitText = ruleText(ctx->unit());
@@ -288,7 +232,6 @@ static string buildProgramText(CSubsetParser::ProgramContext *ctx)
     return unitText;
 }
 
-// rebuilding text for left recursive statement rules
 static string buildStatementsText(CSubsetParser::StatementsContext *ctx)
 {
     string stmtText = ruleText(ctx->statement());
@@ -302,25 +245,30 @@ static string buildStatementsText(CSubsetParser::StatementsContext *ctx)
     return stmtText;
 }
 
-// logging helpers
+static void collectPrintIdsMy(CSubsetParser::Println_listContext *p, vector<string> &o)
+{
+    if (!p)
+        return;
+    if (p->println_list())
+        collectPrintIdsMy(p->println_list(), o);
+    o.push_back(p->ID()->getText());
+}
+
 void MyVisitor::logRule(antlr4::ParserRuleContext *ctx, const string &ruleName)
 {
     if (!ctx || !ctx->getStart() || !ctx->getStop())
         return;
     int line = ctx->getStart()->getLine();
     string text = ruleText(ctx);
-    logFile << "Line " << line << ": " << ruleName << "\n"
-            << "\n"
-            << text << "\n"
-            << "\n";
+    logFile << "Line " << line << ": " << ruleName << "\n\n"
+            << text << "\n\n";
 }
 
 void MyVisitor::reportError(int line, const string &msg)
 {
     string full = "Error at line " + to_string(line) + ": " + msg;
-    errorFile << full << "\n\n";
-    logFile << full << "\n"
-            << "\n";
+    errorFile << full << "\n";
+    logFile << full << "\n\n";
     errorCount++;
 }
 
@@ -335,17 +283,14 @@ string MyVisitor::getTypeFromSpecifier(CSubsetParser::Type_specifierContext *ctx
     return "ERROR";
 }
 
-// Start / Program / Unit section
 any MyVisitor::visitStart(CSubsetParser::StartContext *ctx)
 {
     visit(ctx->program());
-    // visit children first- bottom-up
-    logFile << "Line " << ctx->getStart()->getLine() << ": start : program\n";
-    logFile << "\n\n\n";
+    logFile << "Line " << ctx->getStart()->getLine() << ": start : program\n\n";
     symbolTable.print_all(logFile);
-    logFile << "\n\n";
+    logFile << "\n";
     logFile << "Total lines: " << totalLines << "\n";
-    logFile << "Total errors: " << errorCount << "\n\n";
+    logFile << "Total errors: " << errorCount << "\n";
     return nullptr;
 }
 
@@ -356,11 +301,8 @@ any MyVisitor::visitProgram(CSubsetParser::ProgramContext *ctx)
         visit(ctx->program());
         visit(ctx->unit());
         int line = ctx->unit()->getStart()->getLine();
-        // trial and error formatting :)
-        logFile << "Line " << line << ": program : program unit\n"
-                << "\n"
-                << buildProgramText(ctx) << "\n"
-                << "\n";
+        logFile << "Line " << line << ": program : program unit\n\n"
+                << buildProgramText(ctx) << "\n\n";
         if (ctx->unit()->func_definition())
             logFile << "\n\n";
         else
@@ -370,10 +312,8 @@ any MyVisitor::visitProgram(CSubsetParser::ProgramContext *ctx)
     {
         visit(ctx->unit());
         int line = ctx->unit()->getStart()->getLine();
-        logFile << "Line " << line << ": program : unit\n"
-                << "\n"
-                << buildProgramText(ctx) << "\n"
-                << "\n";
+        logFile << "Line " << line << ": program : unit\n\n"
+                << buildProgramText(ctx) << "\n\n";
         if (ctx->unit()->func_definition())
             logFile << "\n\n";
         else
@@ -400,19 +340,16 @@ any MyVisitor::visitUnit(CSubsetParser::UnitContext *ctx)
     {
         visit(ctx->func_definition());
         logRule(ctx, "unit : func_definition");
-        logFile << "\n\n";
+        logFile << "\n";
     }
     return nullptr;
 }
 
-// Functions section
 any MyVisitor::visitFunc_declaration(CSubsetParser::Func_declarationContext *ctx)
 {
     string retType = any_cast<string>(visit(ctx->type_specifier()));
-
-    symbolTable.enter_scope();       // consumes the next child id (jemon 1.1)
-    symbolTable.exit_scope_silent(); // if declaration has no body then print nothing
-
+    symbolTable.enter_scope();
+    symbolTable.exit_scope_silent();
     string name = ctx->ID()->getText();
     int line = ctx->getStart()->getLine();
     SymbolInfo *existing = symbolTable.lookUp(name);
@@ -425,11 +362,9 @@ any MyVisitor::visitFunc_declaration(CSubsetParser::Func_declarationContext *ctx
     sym->setFunc(true);
     sym->setReturnType(retType);
     sym->setDefined(false);
-
     if (ctx->parameter_list())
     {
-        auto params = any_cast<vector<pair<string, string>>>(
-            visit(ctx->parameter_list()));
+        auto params = any_cast<vector<pair<string, string>>>(visit(ctx->parameter_list()));
         for (auto &p : params)
             sym->addParam(p.first, p.second);
         logRule(ctx, "func_declaration : type_specifier ID LPAREN parameter_list RPAREN SEMICOLON");
@@ -439,7 +374,6 @@ any MyVisitor::visitFunc_declaration(CSubsetParser::Func_declarationContext *ctx
         logRule(ctx, "func_declaration : type_specifier ID LPAREN RPAREN SEMICOLON");
     }
     logFile << "\n";
-
     if (!symbolTable.Insert(sym, logFile))
     {
         delete sym;
@@ -450,26 +384,18 @@ any MyVisitor::visitFunc_declaration(CSubsetParser::Func_declarationContext *ctx
 
 any MyVisitor::visitFunc_definition(CSubsetParser::Func_definitionContext *ctx)
 {
-    // log the return type first
     string retType = any_cast<string>(visit(ctx->type_specifier()));
     string name = ctx->ID()->getText();
     int line = ctx->getStart()->getLine();
-
-    // resolve the function symbol, remember errors
     SymbolInfo *existing = symbolTable.lookUp(name);
     SymbolInfo *sym = nullptr;
     bool errMultiDecl = false, errMultiDef = false, errRetMismatch = false;
-
     if (existing)
     {
         if (!existing->getIsFunc())
-        {
-            errMultiDecl = true; // name is a variable (int z(...)))
-        }
+            errMultiDecl = true;
         else if (existing->getIsDefined())
-        {
-            errMultiDef = true; // second def
-        }
+            errMultiDef = true;
         else
         {
             if (existing->getReturnType() != retType)
@@ -490,19 +416,12 @@ any MyVisitor::visitFunc_definition(CSubsetParser::Func_definitionContext *ctx)
             sym = nullptr;
         }
     }
-
-    // enter function scope, parameters are inserted by visitParameter_list
     symbolTable.enter_scope();
-
     if (ctx->parameter_list())
     {
-        // enable flag so visitparameter_list inserts variables into this scope
         g_inFuncDefinition = true;
-        auto params = any_cast<vector<pair<string, string>>>(
-            visit(ctx->parameter_list()));
+        auto params = any_cast<vector<pair<string, string>>>(visit(ctx->parameter_list()));
         g_inFuncDefinition = false;
-
-        // comparison with an earlier declaration (after the parameter_list logs)
         if (sym)
         {
             if (sym->getParamCount() == 0)
@@ -511,20 +430,14 @@ any MyVisitor::visitFunc_definition(CSubsetParser::Func_definitionContext *ctx)
                     sym->addParam(p.first, p.second);
             }
             else if ((int)params.size() != sym->getParamCount())
-            {
                 reportError(line, "Total number of arguments mismatch with declaration in function " + name);
-            }
             else
             {
                 for (size_t i = 0; i < params.size(); i++)
-                {
                     if (params[i].first != sym->getParamTypes()[i])
                         reportError(line, to_string(i + 1) + "th argument mismatch in function " + name);
-                }
             }
         }
-
-        // now reporting the defended errors
         if (errMultiDecl)
             reportError(line, "Multiple declaration of " + name);
         if (errMultiDef)
@@ -541,27 +454,19 @@ any MyVisitor::visitFunc_definition(CSubsetParser::Func_definitionContext *ctx)
         if (errRetMismatch)
             reportError(line, "Return type mismatch with function declaration in function " + name);
     }
-
-    // func er compound statement jate newscope niye jhamela na kore
     skipNextCompoundScope = true;
     visit(ctx->compound_statement());
-
-    // Scope tables: exited child first, then every ancestor up to the root
-    // debugged
-    logFile << "\n\n\n";
-    symbolTable.print_current(logFile); // the function scope (1.5)
+    logFile << "\n";
+    symbolTable.print_current(logFile);
     symbolTable.exit_scope_silent();
-    logFile << "\n\n\n";
-    symbolTable.print_all(logFile); // parent tables (ScopeTable # 1)
-    logFile << "\n\n";
-
-    // log the func_definition rule after body and scope tables
+    logFile << "\n";
+    symbolTable.print_all(logFile);
+    logFile << "\n";
     if (ctx->parameter_list())
         logRule(ctx, "func_definition : type_specifier ID LPAREN parameter_list RPAREN compound_statement");
     else
         logRule(ctx, "func_definition : type_specifier ID LPAREN RPAREN compound_statement");
     logFile << "\n";
-
     return nullptr;
 }
 
@@ -570,13 +475,10 @@ any MyVisitor::visitParameter_list(CSubsetParser::Parameter_listContext *ctx)
     vector<pair<string, string>> params;
     if (ctx->parameter_list())
     {
-        params = any_cast<vector<pair<string, string>>>(
-            visit(ctx->parameter_list()));
+        params = any_cast<vector<pair<string, string>>>(visit(ctx->parameter_list()));
         string t = any_cast<string>(visit(ctx->type_specifier()));
         string n = ctx->ID() ? ctx->ID()->getText() : "";
         params.emplace_back(t, n);
-
-        // for the already exists line
         if (g_inFuncDefinition && !n.empty())
         {
             if (symbolTable.lookUpCurrent(n))
@@ -595,7 +497,6 @@ any MyVisitor::visitParameter_list(CSubsetParser::Parameter_listContext *ctx)
         string t = any_cast<string>(visit(ctx->type_specifier()));
         string n = ctx->ID() ? ctx->ID()->getText() : "";
         params.emplace_back(t, n);
-
         if (g_inFuncDefinition && !n.empty())
         {
             if (symbolTable.lookUpCurrent(n))
@@ -612,28 +513,23 @@ any MyVisitor::visitParameter_list(CSubsetParser::Parameter_listContext *ctx)
     return params;
 }
 
-// Compound / Var Decl funcs
 any MyVisitor::visitCompound_statement(CSubsetParser::Compound_statementContext *ctx)
 {
-    // if skipnextcompoundscope is true then we're inside a func def and the scope was already opened
     bool shouldEnter = !skipNextCompoundScope;
     if (shouldEnter)
         symbolTable.enter_scope();
     skipNextCompoundScope = false;
-
     if (ctx->statements())
         visit(ctx->statements());
-
     logRule(ctx, ctx->statements() ? "compound_statement : LCURL statements RCURL" : "compound_statement : LCURL RCURL");
-
     if (shouldEnter)
     {
-        logFile << "\n\n\n";
-        symbolTable.print_current(logFile); // the exited child table
+        logFile << "\n";
+        symbolTable.print_current(logFile);
         symbolTable.exit_scope_silent();
-        logFile << "\n\n\n";
-        symbolTable.print_all(logFile); // parent tables up to root
-        logFile << "\n\n";
+        logFile << "\n";
+        symbolTable.print_all(logFile);
+        logFile << "\n";
     }
     return nullptr;
 }
@@ -643,23 +539,16 @@ any MyVisitor::visitVar_declaration(CSubsetParser::Var_declarationContext *ctx)
     string type = any_cast<string>(visit(ctx->type_specifier()));
     if (!ctx->type_specifier() || !ctx->declaration_list())
         return nullptr;
-
-    // visit declaration_list first. it handles its own duplicate checking and logging.
-    auto decls = any_cast<vector<tuple<string, bool, int>>>(
-        visit(ctx->declaration_list())); // logs + duplicate errors
-
+    auto decls = any_cast<vector<tuple<string, bool, int>>>(visit(ctx->declaration_list()));
     if (type == "VOID")
-    {
         reportError(ctx->getStart()->getLine(), "Variable type cannot be void");
-        // not inserting anything for a void declaration
-    }
     else
     {
         for (auto &d : decls)
         {
             string name = get<0>(d);
             if (symbolTable.lookUpCurrent(name))
-                continue; // already reported above
+                continue;
             SymbolInfo *sym = new SymbolInfo(name, type);
             if (get<1>(d))
             {
@@ -670,7 +559,6 @@ any MyVisitor::visitVar_declaration(CSubsetParser::Var_declarationContext *ctx)
                 delete sym;
         }
     }
-
     logRule(ctx, "var_declaration : type_specifier declaration_list SEMICOLON");
     return nullptr;
 }
@@ -692,18 +580,23 @@ any MyVisitor::visitDeclaration_list(CSubsetParser::Declaration_listContext *ctx
         return vector<tuple<string, bool, int>>{};
     vector<tuple<string, bool, int>> list;
     string name = ctx->ID()->getText();
-
     if (ctx->declaration_list())
     {
-        list = any_cast<vector<tuple<string, bool, int>>>(
-            visit(ctx->declaration_list())); // left side logs first
-
+        list = any_cast<vector<tuple<string, bool, int>>>(visit(ctx->declaration_list()));
         if (ctx->LTHIRD())
         {
             list.emplace_back(name, true, stoi(ctx->CONST_INT()->getText()));
-            if (symbolTable.lookUpCurrent(name)) // check BEFORE this node's log
+            if (symbolTable.lookUpCurrent(name))
                 reportError(ctx->getStart()->getLine(), "Multiple declaration of " + name);
             logRule(ctx, "declaration_list : declaration_list COMMA ID LTHIRD CONST_INT RTHIRD");
+        }
+        else if (ctx->ASSIGNOP())
+        {
+            visit(ctx->logic_expression());
+            list.emplace_back(name, false, 0);
+            if (symbolTable.lookUpCurrent(name))
+                reportError(ctx->getStart()->getLine(), "Multiple declaration of " + name);
+            logRule(ctx, "declaration_list : declaration_list COMMA ID ASSIGNOP logic_expression");
         }
         else
         {
@@ -722,6 +615,14 @@ any MyVisitor::visitDeclaration_list(CSubsetParser::Declaration_listContext *ctx
                 reportError(ctx->getStart()->getLine(), "Multiple declaration of " + name);
             logRule(ctx, "declaration_list : ID LTHIRD CONST_INT RTHIRD");
         }
+        else if (ctx->ASSIGNOP())
+        {
+            visit(ctx->logic_expression());
+            list.emplace_back(name, false, 0);
+            if (symbolTable.lookUpCurrent(name))
+                reportError(ctx->getStart()->getLine(), "Multiple declaration of " + name);
+            logRule(ctx, "declaration_list : ID ASSIGNOP logic_expression");
+        }
         else
         {
             list.emplace_back(name, false, 0);
@@ -733,7 +634,6 @@ any MyVisitor::visitDeclaration_list(CSubsetParser::Declaration_listContext *ctx
     return list;
 }
 
-// Statements visitors
 any MyVisitor::visitStatements(CSubsetParser::StatementsContext *ctx)
 {
     if (ctx->statements())
@@ -741,19 +641,15 @@ any MyVisitor::visitStatements(CSubsetParser::StatementsContext *ctx)
         visit(ctx->statements());
         visit(ctx->statement());
         int line = ctx->statement()->getStart()->getLine();
-        logFile << "Line " << line << ": statements : statements statement\n"
-                << "\n"
-                << buildStatementsText(ctx) << "\n"
-                << "\n\n";
+        logFile << "Line " << line << ": statements : statements statement\n\n"
+                << buildStatementsText(ctx) << "\n\n";
     }
     else
     {
         visit(ctx->statement());
         int line = ctx->statement()->getStart()->getLine();
-        logFile << "Line " << line << ": statements : statement\n"
-                << "\n"
-                << buildStatementsText(ctx) << "\n"
-                << "\n\n";
+        logFile << "Line " << line << ": statements : statement\n\n"
+                << buildStatementsText(ctx) << "\n\n";
     }
     return nullptr;
 }
@@ -795,10 +691,22 @@ any MyVisitor::visitStatement(CSubsetParser::StatementContext *ctx)
     }
     else if (ctx->PRINTLN())
     {
-        string name = ctx->ID()->getText();
-        if (!symbolTable.lookUp(name))
-            reportError(ctx->getStart()->getLine(), "Undeclared variable " + name);
-        logRule(ctx, "statement : PRINTLN LPAREN ID RPAREN SEMICOLON");
+        if (ctx->println_list())
+        {
+            vector<string> ids;
+            collectPrintIdsMy(ctx->println_list(), ids);
+            for (auto &nm : ids)
+                if (!symbolTable.lookUp(nm))
+                    reportError(ctx->getStart()->getLine(), "Undeclared variable " + nm);
+            logRule(ctx, "statement : PRINTLN LPAREN println_list RPAREN SEMICOLON");
+        }
+        else
+        {
+            string name = ctx->ID()->getText();
+            if (!symbolTable.lookUp(name))
+                reportError(ctx->getStart()->getLine(), "Undeclared variable " + name);
+            logRule(ctx, "statement : PRINTLN LPAREN ID RPAREN SEMICOLON");
+        }
     }
     else if (ctx->RETURN())
     {
@@ -815,7 +723,7 @@ any MyVisitor::visitStatement(CSubsetParser::StatementContext *ctx)
         visit(ctx->expression_statement(0));
         logRule(ctx, "statement : expression_statement");
     }
-    logFile << "\n"; // statements get 2 blanks total
+    logFile << "\n";
     return nullptr;
 }
 
@@ -827,13 +735,10 @@ any MyVisitor::visitExpression_statement(CSubsetParser::Expression_statementCont
         logRule(ctx, "expression_statement : expression SEMICOLON");
     }
     else
-    {
         logRule(ctx, "expression_statement : SEMICOLON");
-    }
     return nullptr;
 }
 
-// Expressions and type checking visitors
 any MyVisitor::visitVariable(CSubsetParser::VariableContext *ctx)
 {
     string name = ctx->ID()->getText();
@@ -848,7 +753,6 @@ any MyVisitor::visitVariable(CSubsetParser::VariableContext *ctx)
             logRule(ctx, "variable : ID");
         return string("ERROR");
     }
-    // array access
     if (ctx->LTHIRD())
     {
         auto idxType = any_cast<string>(visit(ctx->expression()));
@@ -883,32 +787,52 @@ any MyVisitor::visitExpression(CSubsetParser::ExpressionContext *ctx)
     if (ctx->ASSIGNOP())
     {
         auto leftType = any_cast<string>(visit(ctx->variable()));
-        auto rightType = any_cast<string>(visit(ctx->logic_expression()));
+        auto rightType = any_cast<string>(visit(ctx->expression(0)));
         int line = ctx->getStart()->getLine();
         if (leftType == "ERROR" || rightType == "ERROR")
         {
-            logRule(ctx, "expression : variable ASSIGNOP logic_expression");
+            logRule(ctx, "expression : variable ASSIGNOP expression");
             return string("ERROR");
         }
         if (leftType == "VOID" || rightType == "VOID")
         {
             reportError(line, "Void function used in expression");
-            logRule(ctx, "expression : variable ASSIGNOP logic_expression");
+            logRule(ctx, "expression : variable ASSIGNOP expression");
             return string("ERROR");
         }
-
-        // type mismatch checking 
         if (leftType == "INT" && rightType == "FLOAT")
             reportError(line, "Type Mismatch");
         else if (leftType != rightType && !(leftType == "FLOAT" && rightType == "INT"))
             reportError(line, "Type Mismatch");
-        logRule(ctx, "expression : variable ASSIGNOP logic_expression");
+        logRule(ctx, "expression : variable ASSIGNOP expression");
         return leftType;
+    }
+    else if (ctx->COMPOUNDOP())
+    {
+        auto leftType = any_cast<string>(visit(ctx->variable()));
+        auto rightType = any_cast<string>(visit(ctx->expression(0)));
+        int line = ctx->getStart()->getLine();
+        if (leftType == "ERROR" || rightType == "ERROR")
+        {
+            logRule(ctx, "expression : variable COMPOUNDOP expression");
+            return string("ERROR");
+        }
+        if (leftType != "INT" || rightType != "INT")
+            reportError(line, "Non-Integer operand on compound assignment operator");
+        logRule(ctx, "expression : variable COMPOUNDOP expression");
+        return leftType;
+    }
+    else if (ctx->COMMA())
+    {
+        visit(ctx->expression(0));
+        auto t = visit(ctx->expression(1));
+        logRule(ctx, "expression : expression COMMA expression");
+        return t;
     }
     else
     {
         auto t = visit(ctx->logic_expression());
-        logRule(ctx, "expression : logic expression");
+        logRule(ctx, "expression : logic_expression");
         return t;
     }
 }
@@ -917,35 +841,42 @@ any MyVisitor::visitLogic_expression(CSubsetParser::Logic_expressionContext *ctx
 {
     if (ctx->LOGICOP())
     {
-        visit(ctx->rel_expression(0));
-        visit(ctx->rel_expression(1));
-        logRule(ctx, "logic_expression : rel_expression LOGICOP rel_expression");
-        // relational/logic ops always return int
+        visit(ctx->logic_expression());
+        visit(ctx->and_expression());
+        logRule(ctx, "logic_expression : logic_expression LOGICOP and_expression");
         return string("INT");
     }
-    else
+    auto t = visit(ctx->and_expression());
+    logRule(ctx, "logic_expression : and_expression");
+    return t;
+}
+
+any MyVisitor::visitAnd_expression(CSubsetParser::And_expressionContext *ctx)
+{
+    if (ctx->LOGICOP())
     {
-        auto t = visit(ctx->rel_expression(0));
-        logRule(ctx, "logic_expression : rel_expression");
-        return t;
+        visit(ctx->and_expression());
+        visit(ctx->rel_expression());
+        logRule(ctx, "and_expression : and_expression LOGICOP rel_expression");
+        return string("INT");
     }
+    auto t = visit(ctx->rel_expression());
+    logRule(ctx, "and_expression : rel_expression");
+    return t;
 }
 
 any MyVisitor::visitRel_expression(CSubsetParser::Rel_expressionContext *ctx)
 {
     if (ctx->RELOP())
     {
-        visit(ctx->simple_expression(0));
-        visit(ctx->simple_expression(1));
-        logRule(ctx, "rel_expression : simple_expression RELOP simple_expression");
+        visit(ctx->rel_expression());
+        visit(ctx->simple_expression());
+        logRule(ctx, "rel_expression : rel_expression RELOP simple_expression");
         return string("INT");
     }
-    else
-    {
-        auto t = visit(ctx->simple_expression(0));
-        logRule(ctx, "rel_expression : simple_expression");
-        return t;
-    }
+    auto t = visit(ctx->simple_expression());
+    logRule(ctx, "rel_expression : simple_expression");
+    return t;
 }
 
 any MyVisitor::visitSimple_expression(CSubsetParser::Simple_expressionContext *ctx)
@@ -955,17 +886,13 @@ any MyVisitor::visitSimple_expression(CSubsetParser::Simple_expressionContext *c
         auto t1 = any_cast<string>(visit(ctx->simple_expression()));
         auto t2 = any_cast<string>(visit(ctx->term()));
         logRule(ctx, "simple_expression : simple_expression ADDOP term");
-        // if either operand is FLOAT, the result is FLOAT
         if (t1 == "FLOAT" || t2 == "FLOAT")
             return string("FLOAT");
         return string("INT");
     }
-    else
-    {
-        auto t = visit(ctx->term());
-        logRule(ctx, "simple_expression : term");
-        return t;
-    }
+    auto t = visit(ctx->term());
+    logRule(ctx, "simple_expression : term");
+    return t;
 }
 
 any MyVisitor::visitTerm(CSubsetParser::TermContext *ctx)
@@ -976,9 +903,6 @@ any MyVisitor::visitTerm(CSubsetParser::TermContext *ctx)
         auto t2 = any_cast<string>(visit(ctx->unary_expression()));
         string op = ctx->MULOP()->getText();
         int line = ctx->getStart()->getLine();
-
-        // void function used inside arithmetic ... error between the children
-        // logs and the term log
         if (t1 == "VOID" || t2 == "VOID")
         {
             reportError(line, "Void function used in expression");
@@ -999,12 +923,9 @@ any MyVisitor::visitTerm(CSubsetParser::TermContext *ctx)
             return string("FLOAT");
         return string("INT");
     }
-    else
-    {
-        auto t = visit(ctx->unary_expression());
-        logRule(ctx, "term : unary_expression");
-        return t;
-    }
+    auto t = visit(ctx->unary_expression());
+    logRule(ctx, "term : unary_expression");
+    return t;
 }
 
 any MyVisitor::visitUnary_expression(CSubsetParser::Unary_expressionContext *ctx)
@@ -1018,8 +939,14 @@ any MyVisitor::visitUnary_expression(CSubsetParser::Unary_expressionContext *ctx
     else if (ctx->NOT())
     {
         visit(ctx->unary_expression());
-        logRule(ctx, "unary_expression : NOT unary expression"); // Space instead of underscore
+        logRule(ctx, "unary_expression : NOT unary_expression");
         return string("INT");
+    }
+    else if (ctx->INCOP() || ctx->DECOP())
+    {
+        auto t = visit(ctx->variable());
+        logRule(ctx, ctx->INCOP() ? "unary_expression : INCOP variable" : "unary_expression : DECOP variable");
+        return t;
     }
     else
     {
@@ -1037,7 +964,6 @@ any MyVisitor::visitFactor(CSubsetParser::FactorContext *ctx)
         logRule(ctx, "factor : variable");
         return t;
     }
-    // func call
     else if (ctx->ID() && ctx->LPAREN())
     {
         string name = ctx->ID()->getText();
@@ -1046,7 +972,6 @@ any MyVisitor::visitFactor(CSubsetParser::FactorContext *ctx)
         vector<string> argTypes;
         if (ctx->argument_list())
             argTypes = any_cast<vector<string>>(visit(ctx->argument_list()));
-
         if (!sym)
         {
             reportError(line, "Undeclared function " + name);
@@ -1060,27 +985,23 @@ any MyVisitor::visitFactor(CSubsetParser::FactorContext *ctx)
             return string("ERROR");
         }
         if ((int)argTypes.size() != sym->getParamCount())
-        {
             reportError(line, "Total number of arguments mismatch in function " + name);
-        }
         else
         {
             for (size_t i = 0; i < argTypes.size(); i++)
             {
                 if (argTypes[i] == "ERROR")
-                    continue; // error chain kora jabena
-                if (argTypes[i] != sym->getParamTypes()[i] &&
-                    !(argTypes[i] == "INT" && sym->getParamTypes()[i] == "FLOAT"))
+                    continue;
+                if (argTypes[i] != sym->getParamTypes()[i] && !(argTypes[i] == "INT" && sym->getParamTypes()[i] == "FLOAT"))
                 {
                     reportError(line, to_string(i + 1) + "th argument mismatch in function " + name);
-                    break; // only FIRST mismatch is reported
+                    break;
                 }
             }
         }
         logRule(ctx, "factor : ID LPAREN argument_list RPAREN");
         return sym->getReturnType();
     }
-    // parenthesized expression
     else if (ctx->LPAREN())
     {
         auto t = visit(ctx->expression());
@@ -1097,7 +1018,6 @@ any MyVisitor::visitFactor(CSubsetParser::FactorContext *ctx)
         logRule(ctx, "factor : CONST_FLOAT");
         return string("FLOAT");
     }
-    // postfix increment/decrement
     else if (ctx->INCOP() || ctx->DECOP())
     {
         auto t = visit(ctx->variable());

@@ -63,6 +63,10 @@ public:
     return visitChildren(ctx);
   }
 
+  virtual std::any visitPrintln_list(CSubsetParser::Println_listContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
   virtual std::any visitExpression_statement(CSubsetParser::Expression_statementContext *ctx) override {
     return visitChildren(ctx);
   }
@@ -76,6 +80,10 @@ public:
   }
 
   virtual std::any visitLogic_expression(CSubsetParser::Logic_expressionContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual std::any visitAnd_expression(CSubsetParser::And_expressionContext *ctx) override {
     return visitChildren(ctx);
   }
 

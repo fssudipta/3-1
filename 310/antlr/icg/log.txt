@@ -69,7 +69,6 @@ Line 4: statements : statement
 
 int k,ll,m,n,o,p;
 
-
 Line 6: variable : ID
 
 i
@@ -94,11 +93,19 @@ Line 6: rel_expression : simple_expression
 
 1
 
-Line 6: logic_expression : rel_expression
+Line 6: and_expression : rel_expression
 
 1
 
-Line 6: expression : variable ASSIGNOP logic_expression
+Line 6: logic_expression : and_expression
+
+1
+
+Line 6: expression : logic_expression
+
+1
+
+Line 6: expression : variable ASSIGNOP expression
 
 i=1
 
@@ -116,7 +123,6 @@ Line 6: statements : statements statement
 int k,ll,m,n,o,p;
 i=1;
 
-
 Line 7: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
 
 println(i);
@@ -127,7 +133,6 @@ Line 7: statements : statements statement
 int k,ll,m,n,o,p;
 i=1;
 println(i);
-
 
 Line 9: variable : ID
 
@@ -169,11 +174,19 @@ Line 9: rel_expression : simple_expression
 
 5+8
 
-Line 9: logic_expression : rel_expression
+Line 9: and_expression : rel_expression
 
 5+8
 
-Line 9: expression : variable ASSIGNOP logic_expression
+Line 9: logic_expression : and_expression
+
+5+8
+
+Line 9: expression : logic_expression
+
+5+8
+
+Line 9: expression : variable ASSIGNOP expression
 
 j=5+8
 
@@ -193,7 +206,6 @@ i=1;
 println(i);
 j=5+8;
 
-
 Line 10: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
 
 println(j);
@@ -206,7 +218,6 @@ i=1;
 println(i);
 j=5+8;
 println(j);
-
 
 Line 12: variable : ID
 
@@ -268,11 +279,19 @@ Line 12: rel_expression : simple_expression
 
 i+2*j
 
-Line 12: logic_expression : rel_expression
+Line 12: and_expression : rel_expression
 
 i+2*j
 
-Line 12: expression : variable ASSIGNOP logic_expression
+Line 12: logic_expression : and_expression
+
+i+2*j
+
+Line 12: expression : logic_expression
+
+i+2*j
+
+Line 12: expression : variable ASSIGNOP expression
 
 k=i+2*j
 
@@ -294,7 +313,6 @@ j=5+8;
 println(j);
 k=i+2*j;
 
-
 Line 13: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
 
 println(k);
@@ -309,7 +327,6 @@ j=5+8;
 println(j);
 k=i+2*j;
 println(k);
-
 
 Line 15: variable : ID
 
@@ -351,11 +368,19 @@ Line 15: rel_expression : simple_expression
 
 k%9
 
-Line 15: logic_expression : rel_expression
+Line 15: and_expression : rel_expression
 
 k%9
 
-Line 15: expression : variable ASSIGNOP logic_expression
+Line 15: logic_expression : and_expression
+
+k%9
+
+Line 15: expression : logic_expression
+
+k%9
+
+Line 15: expression : variable ASSIGNOP expression
 
 m=k%9
 
@@ -379,7 +404,6 @@ k=i+2*j;
 println(k);
 m=k%9;
 
-
 Line 16: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
 
 println(m);
@@ -396,7 +420,6 @@ k=i+2*j;
 println(k);
 m=k%9;
 println(m);
-
 
 Line 18: variable : ID
 
@@ -422,6 +445,10 @@ Line 18: simple_expression : term
 
 m
 
+Line 18: rel_expression : simple_expression
+
+m
+
 Line 18: variable : ID
 
 ll
@@ -442,15 +469,23 @@ Line 18: simple_expression : term
 
 ll
 
-Line 18: rel_expression : simple_expression RELOP simple_expression
+Line 18: rel_expression : rel_expression RELOP simple_expression
 
 m<=ll
 
-Line 18: logic_expression : rel_expression
+Line 18: and_expression : rel_expression
 
 m<=ll
 
-Line 18: expression : variable ASSIGNOP logic_expression
+Line 18: logic_expression : and_expression
+
+m<=ll
+
+Line 18: expression : logic_expression
+
+m<=ll
+
+Line 18: expression : variable ASSIGNOP expression
 
 n=m<=ll
 
@@ -476,7 +511,6 @@ m=k%9;
 println(m);
 n=m<=ll;
 
-
 Line 19: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
 
 println(n);
@@ -495,7 +529,6 @@ m=k%9;
 println(m);
 n=m<=ll;
 println(n);
-
 
 Line 21: variable : ID
 
@@ -521,6 +554,10 @@ Line 21: simple_expression : term
 
 i
 
+Line 21: rel_expression : simple_expression
+
+i
+
 Line 21: variable : ID
 
 j
@@ -541,15 +578,23 @@ Line 21: simple_expression : term
 
 j
 
-Line 21: rel_expression : simple_expression RELOP simple_expression
+Line 21: rel_expression : rel_expression RELOP simple_expression
 
 i!=j
 
-Line 21: logic_expression : rel_expression
+Line 21: and_expression : rel_expression
 
 i!=j
 
-Line 21: expression : variable ASSIGNOP logic_expression
+Line 21: logic_expression : and_expression
+
+i!=j
+
+Line 21: expression : logic_expression
+
+i!=j
+
+Line 21: expression : variable ASSIGNOP expression
 
 o=i!=j
 
@@ -577,7 +622,6 @@ n=m<=ll;
 println(n);
 o=i!=j;
 
-
 Line 22: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
 
 println(o);
@@ -598,7 +642,6 @@ n=m<=ll;
 println(n);
 o=i!=j;
 println(o);
-
 
 Line 24: variable : ID
 
@@ -628,6 +671,10 @@ Line 24: rel_expression : simple_expression
 
 n
 
+Line 24: and_expression : rel_expression
+
+n
+
 Line 24: variable : ID
 
 o
@@ -652,11 +699,19 @@ Line 24: rel_expression : simple_expression
 
 o
 
-Line 24: logic_expression : rel_expression LOGICOP rel_expression
+Line 24: and_expression : and_expression LOGICOP rel_expression
 
 n||o
 
-Line 24: expression : variable ASSIGNOP logic_expression
+Line 24: logic_expression : and_expression
+
+n||o
+
+Line 24: expression : logic_expression
+
+n||o
+
+Line 24: expression : variable ASSIGNOP expression
 
 p=n||o
 
@@ -686,7 +741,6 @@ o=i!=j;
 println(o);
 p=n||o;
 
-
 Line 25: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
 
 println(p);
@@ -709,7 +763,6 @@ o=i!=j;
 println(o);
 p=n||o;
 println(p);
-
 
 Line 27: variable : ID
 
@@ -739,6 +792,10 @@ Line 27: rel_expression : simple_expression
 
 n
 
+Line 27: and_expression : rel_expression
+
+n
+
 Line 27: variable : ID
 
 o
@@ -763,11 +820,19 @@ Line 27: rel_expression : simple_expression
 
 o
 
-Line 27: logic_expression : rel_expression LOGICOP rel_expression
+Line 27: and_expression : and_expression LOGICOP rel_expression
 
 n&&o
 
-Line 27: expression : variable ASSIGNOP logic_expression
+Line 27: logic_expression : and_expression
+
+n&&o
+
+Line 27: expression : logic_expression
+
+n&&o
+
+Line 27: expression : variable ASSIGNOP expression
 
 p=n&&o
 
@@ -799,7 +864,6 @@ p=n||o;
 println(p);
 p=n&&o;
 
-
 Line 28: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
 
 println(p);
@@ -825,7 +889,6 @@ println(p);
 p=n&&o;
 println(p);
 
-
 Line 30: variable : ID
 
 p
@@ -850,11 +913,15 @@ Line 30: rel_expression : simple_expression
 
 p++
 
-Line 30: logic_expression : rel_expression
+Line 30: and_expression : rel_expression
 
 p++
 
-Line 30: expression : logic expression
+Line 30: logic_expression : and_expression
+
+p++
+
+Line 30: expression : logic_expression
 
 p++
 
@@ -888,7 +955,6 @@ p=n&&o;
 println(p);
 p++;
 
-
 Line 31: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
 
 println(p);
@@ -915,7 +981,6 @@ p=n&&o;
 println(p);
 p++;
 println(p);
-
 
 Line 33: variable : ID
 
@@ -949,11 +1014,19 @@ Line 33: rel_expression : simple_expression
 
 -p
 
-Line 33: logic_expression : rel_expression
+Line 33: and_expression : rel_expression
 
 -p
 
-Line 33: expression : variable ASSIGNOP logic_expression
+Line 33: logic_expression : and_expression
+
+-p
+
+Line 33: expression : logic_expression
+
+-p
+
+Line 33: expression : variable ASSIGNOP expression
 
 k=-p
 
@@ -989,7 +1062,6 @@ p++;
 println(p);
 k=-p;
 
-
 Line 34: statement : PRINTLN LPAREN ID RPAREN SEMICOLON
 
 println(k);
@@ -1019,7 +1091,6 @@ println(p);
 k=-p;
 println(k);
 
-
 Line 36: factor : CONST_INT
 
 0
@@ -1040,11 +1111,15 @@ Line 36: rel_expression : simple_expression
 
 0
 
-Line 36: logic_expression : rel_expression
+Line 36: and_expression : rel_expression
 
 0
 
-Line 36: expression : logic expression
+Line 36: logic_expression : and_expression
+
+0
+
+Line 36: expression : logic_expression
 
 0
 
@@ -1078,7 +1153,6 @@ k=-p;
 println(k);
 return 0;
 
-
 Line 2: compound_statement : LCURL statements RCURL
 
 {
@@ -1107,8 +1181,6 @@ return 0;
 }
 
 
-
-
 ScopeTable # 1.1
  6 --> < ll , ID > 
  17 --> < k , ID > 
@@ -1117,13 +1189,10 @@ ScopeTable # 1.1
  21 --> < o , ID > 
  22 --> < p , ID > 
 
-
-
 ScopeTable # 1
  1 --> < main , ID >
  15 --> < i , ID > 
  16 --> < j , ID > 
-
 
 Line 2: func_definition : type_specifier ID LPAREN RPAREN compound_statement
 
@@ -1181,7 +1250,6 @@ return 0;
 }
 
 
-
 Line 2: program : program unit
 
 int i,j;
@@ -1214,14 +1282,10 @@ return 0;
 
 Line 1: start : program
 
-
-
 ScopeTable # 1
  1 --> < main , ID >
  15 --> < i , ID > 
  16 --> < j , ID > 
 
-
 Total lines: 37
 Total errors: 0
-

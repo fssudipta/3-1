@@ -96,11 +96,11 @@ L3:
 	POP EAX
 	MOV EAX, [EBP-16]
 	TEST EAX, EAX
-	JNE L4
+	JE L4
 	MOV EAX, [EBP-20]
 	JMP L5
 L4:
-	MOV EAX, 1
+	MOV EAX, 0
 L5:
 	MOV [EBP-24], EAX
 ; Line 25: println(p)

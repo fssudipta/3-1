@@ -24,8 +24,8 @@ public:
     FOR = 7, WHILE = 8, PRINTLN = 9, RETURN = 10, INT = 11, FLOAT = 12, 
     VOID = 13, LPAREN = 14, RPAREN = 15, LCURL = 16, RCURL = 17, LTHIRD = 18, 
     RTHIRD = 19, SEMICOLON = 20, COMMA = 21, ADDOP = 22, MULOP = 23, INCOP = 24, 
-    DECOP = 25, NOT = 26, RELOP = 27, LOGICOP = 28, ASSIGNOP = 29, ID = 30, 
-    CONST_INT = 31, CONST_FLOAT = 32
+    DECOP = 25, NOT = 26, RELOP = 27, LOGICOP = 28, ASSIGNOP = 29, COMPOUNDOP = 30, 
+    ID = 31, CONST_INT = 32, CONST_FLOAT = 33
   };
 
   explicit CSubsetLexer(antlr4::CharStream *input);

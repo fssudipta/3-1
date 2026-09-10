@@ -50,4 +50,5 @@ public:
 
     any visitArgument_list(CSubsetParser::Argument_listContext *ctx) override;
     any visitArguments(CSubsetParser::ArgumentsContext *ctx) override;
+    any visitAnd_expression(CSubsetParser::And_expressionContext *ctx) override;
 };

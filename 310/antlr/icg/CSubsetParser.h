@@ -16,18 +16,19 @@ public:
     FOR = 7, WHILE = 8, PRINTLN = 9, RETURN = 10, INT = 11, FLOAT = 12, 
     VOID = 13, LPAREN = 14, RPAREN = 15, LCURL = 16, RCURL = 17, LTHIRD = 18, 
     RTHIRD = 19, SEMICOLON = 20, COMMA = 21, ADDOP = 22, MULOP = 23, INCOP = 24, 
-    DECOP = 25, NOT = 26, RELOP = 27, LOGICOP = 28, ASSIGNOP = 29, ID = 30, 
-    CONST_INT = 31, CONST_FLOAT = 32
+    DECOP = 25, NOT = 26, RELOP = 27, LOGICOP = 28, ASSIGNOP = 29, COMPOUNDOP = 30, 
+    ID = 31, CONST_INT = 32, CONST_FLOAT = 33
   };
 
   enum {
     RuleStart = 0, RuleProgram = 1, RuleUnit = 2, RuleFunc_declaration = 3, 
     RuleFunc_definition = 4, RuleParameter_list = 5, RuleCompound_statement = 6, 
     RuleVar_declaration = 7, RuleType_specifier = 8, RuleDeclaration_list = 9, 
-    RuleStatements = 10, RuleStatement = 11, RuleExpression_statement = 12, 
-    RuleVariable = 13, RuleExpression = 14, RuleLogic_expression = 15, RuleRel_expression = 16, 
-    RuleSimple_expression = 17, RuleTerm = 18, RuleUnary_expression = 19, 
-    RuleFactor = 20, RuleArgument_list = 21, RuleArguments = 22
+    RuleStatements = 10, RuleStatement = 11, RulePrintln_list = 12, RuleExpression_statement = 13, 
+    RuleVariable = 14, RuleExpression = 15, RuleLogic_expression = 16, RuleAnd_expression = 17, 
+    RuleRel_expression = 18, RuleSimple_expression = 19, RuleTerm = 20, 
+    RuleUnary_expression = 21, RuleFactor = 22, RuleArgument_list = 23, 
+    RuleArguments = 24
   };
 
   explicit CSubsetParser(antlr4::TokenStream *input);
@@ -59,10 +60,12 @@ public:
   class Declaration_listContext;
   class StatementsContext;
   class StatementContext;
+  class Println_listContext;
   class Expression_statementContext;
   class VariableContext;
   class ExpressionContext;
   class Logic_expressionContext;
+  class And_expressionContext;
   class Rel_expressionContext;
   class Simple_expressionContext;
   class TermContext;
@@ -215,11 +218,14 @@ public:
     Declaration_listContext(antlr4::ParserRuleContext *parent, size_t invokingState);
     virtual size_t getRuleIndex() const override;
     antlr4::tree::TerminalNode *ID();
+    antlr4::tree::TerminalNode *ASSIGNOP();
+    Logic_expressionContext *logic_expression();
     antlr4::tree::TerminalNode *LTHIRD();
     antlr4::tree::TerminalNode *CONST_INT();
     antlr4::tree::TerminalNode *RTHIRD();
     Declaration_listContext *declaration_list();
     antlr4::tree::TerminalNode *COMMA();
+    ExpressionContext *expression();
 
 
     virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
@@ -262,6 +268,7 @@ public:
     antlr4::tree::TerminalNode *PRINTLN();
     antlr4::tree::TerminalNode *ID();
     antlr4::tree::TerminalNode *SEMICOLON();
+    Println_listContext *println_list();
     antlr4::tree::TerminalNode *RETURN();
 
 
@@ -271,6 +278,21 @@ public:
 
   StatementContext* statement();
 
+  class  Println_listContext : public antlr4::ParserRuleContext {
+  public:
+    Println_listContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    antlr4::tree::TerminalNode *ID();
+    Println_listContext *println_list();
+    antlr4::tree::TerminalNode *COMMA();
+
+
+    virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  Println_listContext* println_list();
+  Println_listContext* println_list(int precedence);
   class  Expression_statementContext : public antlr4::ParserRuleContext {
   public:
     Expression_statementContext(antlr4::ParserRuleContext *parent, size_t invokingState);
@@ -308,6 +330,10 @@ public:
     Logic_expressionContext *logic_expression();
     VariableContext *variable();
     antlr4::tree::TerminalNode *ASSIGNOP();
+    std::vector<ExpressionContext *> expression();
+    ExpressionContext* expression(size_t i);
+    antlr4::tree::TerminalNode *COMPOUNDOP();
+    antlr4::tree::TerminalNode *COMMA();
 
 
     virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
@@ -315,13 +341,13 @@ public:
   };
 
   ExpressionContext* expression();
-
+  ExpressionContext* expression(int precedence);
   class  Logic_expressionContext : public antlr4::ParserRuleContext {
   public:
     Logic_expressionContext(antlr4::ParserRuleContext *parent, size_t invokingState);
     virtual size_t getRuleIndex() const override;
-    std::vector<Rel_expressionContext *> rel_expression();
-    Rel_expressionContext* rel_expression(size_t i);
+    And_expressionContext *and_expression();
+    Logic_expressionContext *logic_expression();
     antlr4::tree::TerminalNode *LOGICOP();
 
 
@@ -330,13 +356,28 @@ public:
   };
 
   Logic_expressionContext* logic_expression();
+  Logic_expressionContext* logic_expression(int precedence);
+  class  And_expressionContext : public antlr4::ParserRuleContext {
+  public:
+    And_expressionContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    Rel_expressionContext *rel_expression();
+    And_expressionContext *and_expression();
+    antlr4::tree::TerminalNode *LOGICOP();
 
+
+    virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  And_expressionContext* and_expression();
+  And_expressionContext* and_expression(int precedence);
   class  Rel_expressionContext : public antlr4::ParserRuleContext {
   public:
     Rel_expressionContext(antlr4::ParserRuleContext *parent, size_t invokingState);
     virtual size_t getRuleIndex() const override;
-    std::vector<Simple_expressionContext *> simple_expression();
-    Simple_expressionContext* simple_expression(size_t i);
+    Simple_expressionContext *simple_expression();
+    Rel_expressionContext *rel_expression();
     antlr4::tree::TerminalNode *RELOP();
 
 
@@ -345,7 +386,7 @@ public:
   };
 
   Rel_expressionContext* rel_expression();
-
+  Rel_expressionContext* rel_expression(int precedence);
   class  Simple_expressionContext : public antlr4::ParserRuleContext {
   public:
     Simple_expressionContext(antlr4::ParserRuleContext *parent, size_t invokingState);
@@ -383,6 +424,9 @@ public:
     antlr4::tree::TerminalNode *ADDOP();
     Unary_expressionContext *unary_expression();
     antlr4::tree::TerminalNode *NOT();
+    antlr4::tree::TerminalNode *INCOP();
+    VariableContext *variable();
+    antlr4::tree::TerminalNode *DECOP();
     FactorContext *factor();
 
 
@@ -449,6 +493,11 @@ public:
   bool parameter_listSempred(Parameter_listContext *_localctx, size_t predicateIndex);
   bool declaration_listSempred(Declaration_listContext *_localctx, size_t predicateIndex);
   bool statementsSempred(StatementsContext *_localctx, size_t predicateIndex);
+  bool println_listSempred(Println_listContext *_localctx, size_t predicateIndex);
+  bool expressionSempred(ExpressionContext *_localctx, size_t predicateIndex);
+  bool logic_expressionSempred(Logic_expressionContext *_localctx, size_t predicateIndex);
+  bool and_expressionSempred(And_expressionContext *_localctx, size_t predicateIndex);
+  bool rel_expressionSempred(Rel_expressionContext *_localctx, size_t predicateIndex);
   bool simple_expressionSempred(Simple_expressionContext *_localctx, size_t predicateIndex);
   bool termSempred(TermContext *_localctx, size_t predicateIndex);
   bool argumentsSempred(ArgumentsContext *_localctx, size_t predicateIndex);
