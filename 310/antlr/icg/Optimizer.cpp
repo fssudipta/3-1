@@ -37,6 +37,29 @@ static bool mov(const string &t, string &a, string &b)
     return true;
 }
 
+// operand pushed/popped by a PUSH/POP instruction, PUSH EAX -> EAX,
+// POP dword [EBP-4] -> dword [EBP-4]. returns "" if not a PUSH/POP line.
+static bool pushOperand(const string &t, string &op)
+{
+    if (t.rfind("PUSH ", 0) != 0)
+        return false;
+    op = tr(t.substr(5));
+    return !op.empty();
+}
+static bool popOperand(const string &t, string &op)
+{
+    if (t.rfind("POP ", 0) != 0)
+        return false;
+    op = tr(t.substr(4));
+    return !op.empty();
+}
+
+// same memory address referenced by two "dword [EBP-k]" style operands
+static bool sameAddr(const string &a, const string &b)
+{
+    return !a.empty() && a == b && a.find('[') != string::npos;
+}
+
 void optimizeFile(const string &in, const string &out)
 {
     ifstream f(in);
@@ -49,7 +72,7 @@ void optimizeFile(const string &in, const string &out)
     vector<bool> dead(n, false);
     map<int, vector<string>> repl;
 
-    // jump-target reference counts (for safe label removal)
+    // jump-target reference counts
     map<string, int> refs;
     for (int i = 0; i < n; i++)
     {
@@ -67,7 +90,7 @@ void optimizeFile(const string &in, const string &out)
         if (a.empty() || a[0] == ';')
             continue;
 
-        // Pattern: ADD/SUB 0
+        // Pattern: ADD/SUB 0, MUL/DIV 1 (redundant identity operations)
         if (a.rfind("ADD ", 0) == 0 || a.rfind("SUB ", 0) == 0)
         {
             size_t c = a.find_last_of(',');
@@ -77,9 +100,18 @@ void optimizeFile(const string &in, const string &out)
                 continue;
             }
         }
+        if (a.rfind("MUL ", 0) == 0 || a.rfind("DIV ", 0) == 0)
+        {
+            size_t c = a.find_last_of(',');
+            if (c != string::npos && tr(a.substr(c + 1)) == "1")
+            {
+                dead[i] = true;
+                continue;
+            }
+        }
 
         string a1, b1;
-        // --- constant-right windows (the idiom YOUR generator emits) ---
+        // constant window handler: MOV EAX,c ; PUSH EAX ; MOV EAX,X ; POP EBX ; <op> EAX,EBX
         if (mov(a, a1, b1) && a1 == "EAX" && isNum(b1) && i + 4 < n)
         {
             string l1 = tr(L[i + 1]), l2 = tr(L[i + 2]), l3 = tr(L[i + 3]), l4 = tr(L[i + 4]);
@@ -93,7 +125,7 @@ void optimizeFile(const string &in, const string &out)
                     vector<string> r;
                     r.push_back("MOV EAX, " + b2);
                     if (b1 != "0")
-                        r.push_back(op + " EAX, " + b1); // +0/-0 hnadler
+                        r.push_back(op + " EAX, " + b1); // +0/-0 handler
                     for (int k = i; k < i + 5; k++)
                         dead[k] = true;
                     repl[i] = r;
@@ -116,6 +148,19 @@ void optimizeFile(const string &in, const string &out)
                     i += 4;
                     continue;
                 }
+                // new pattern: MOV EAX,c; PUSH EAX; MOV EAX,X; POP EBX; CMP EAX,EBX
+                // -> MOV EAX,X ; CMP EAX,c   (compare variable directly against the constant)
+                if (l4 == "CMP EAX, EBX")
+                {
+                    vector<string> r;
+                    r.push_back("MOV EAX, " + b2);
+                    r.push_back("CMP EAX, " + b1);
+                    for (int k = i; k < i + 5; k++)
+                        dead[k] = true;
+                    repl[i] = r;
+                    i += 4;
+                    continue;
+                }
             }
             // MOV EAX,c; PUSH EAX; MOV EAX,X; POP EBX; XOR EDX,EDX; DIV EBX
             if (l1 == "PUSH EAX" && mov(l2, a2, b2) && a2 == "EAX" && l3 == "POP EBX" &&
@@ -130,31 +175,59 @@ void optimizeFile(const string &in, const string &out)
             }
         }
 
+        // PUSH mem ; INC/DEC mem ; POP reg  (postfix i++/i--)
+        // -> MOV reg, mem ; INC/DEC mem     (drops the stack round trip entirely)
+        if (i + 2 < n)
+        {
+            string pushOp;
+            if (pushOperand(a, pushOp) && pushOp.find('[') != string::npos)
+            {
+                string mid = tr(L[i + 1]);
+                string popLine = tr(L[i + 2]);
+                bool isIncDec = (mid.rfind("INC ", 0) == 0 || mid.rfind("DEC ", 0) == 0);
+                string midAddr = isIncDec ? tr(mid.substr(4)) : "";
+                string popOp;
+                if (isIncDec && sameAddr(pushOp, midAddr) && popOperand(popLine, popOp) && isReg(popOp))
+                {
+                    vector<string> r = {"MOV " + popOp + ", " + pushOp, mid};
+                    dead[i] = dead[i + 1] = dead[i + 2] = true;
+                    repl[i] = r;
+                    i += 2;
+                    continue;
+                }
+            }
+        }
+
         if (i + 1 >= n)
             continue;
         string b = tr(L[i + 1]);
         if (b.empty() || b[0] == ';')
             continue;
-        // Pattern 1: PUSH r / POP r
-        if (a.rfind("PUSH ", 0) == 0 && b.rfind("POP ", 0) == 0)
+
+        // Pattern: PUSH X / POP X, same register OR same memory address
         {
-            string ra = tr(a.substr(5)), rb = tr(b.substr(4));
-            if (isReg(ra) && ra == rb)
+            string pushOp, popOp;
+            if (pushOperand(a, pushOp) && popOperand(b, popOp))
             {
-                dead[i] = dead[i + 1] = true;
-                i++;
-                continue;
+                bool same = (isReg(pushOp) && pushOp == popOp) || sameAddr(pushOp, popOp);
+                if (same)
+                {
+                    dead[i] = dead[i + 1] = true;
+                    i++;
+                    continue;
+                }
             }
         }
+
         string a2, b2;
-        // Pattern 3: MOV A,B / MOV B,A
+        // Pattern: MOV A,B / MOV B,A
         if (mov(a, a1, b1) && mov(b, a2, b2) && a1 == b2 && b1 == a2)
         {
             dead[i + 1] = true;
             i++;
             continue;
         }
-        // Pattern 4: MOV r,1 / MUL r
+        // Pattern: MOV r,1 / MUL r
         if (mov(a, a1, b1) && b1 == "1" && isReg(a1) && b == "MUL " + a1)
         {
             dead[i] = dead[i + 1] = true;
@@ -163,7 +236,7 @@ void optimizeFile(const string &in, const string &out)
         }
     }
 
-    // consecutive labels: drop first only if unreferenced
+    // consecutive labels, drop first only if unreferenced
     for (int i = 0; i + 1 < n; i++)
     {
         string a = tr(L[i]), b = tr(L[i + 1]);

@@ -3,7 +3,7 @@
 shopt -s extglob
 
 # Only delete files that antlr4 generates + build/run artifacts.
-for file in !(*.sh|*.g4|main.cpp|SymbolInfo.*|ScopeTable.*|SymbolTable.*|MyVisitor.*|MyErrorListener.*|CodeGenVisitor.*|Optimizer.*|input*.c|test*_i.c|loop.c|exp.c|func.c|recursion*_i.c|output.txt|*.pdf|compile_commands.json); do
+for file in !(*.sh|*.g4|main.cpp|SymbolInfo.*|ScopeTable.*|SymbolTable.*|MyVisitor.*|MyErrorListener.*|CodeGenVisitor.*|Optimizer.*|input*.c|test*_i.c|loop.c|exp.c|func.c|recursion*_i.c|*.txt|*.pdf|compile_commands.json); do
     if [[ -f "$file" ]]; then
         rm -f "$file"
     fi

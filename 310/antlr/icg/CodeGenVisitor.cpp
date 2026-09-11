@@ -2,7 +2,6 @@
 #include <algorithm>
 using namespace std;
 
-// println procedure required by the spec (UNCHANGED)
 static const char *OUTDEC_ASM = R"asm(
 OUTDEC:
 	PUSH EBX
@@ -59,7 +58,8 @@ OUTDEC_NEWLINE:
 	RET
 )asm";
 
-// locals/params first (shadowing), then globals (UNCHANGED)
+// symbol lookup for codegen: current func er locals ba params dekhbo aage erpore global table.
+// v te offset, isGlobal, isArray info rakhbo
 bool CodeGenVisitor::findVar(const string &n, VarInfo &v)
 {
     if (locals.count(n))
@@ -75,8 +75,7 @@ bool CodeGenVisitor::findVar(const string &n, VarInfo &v)
     return false;
 }
 
-// CHANGE(1): collector is back to (name, elementCount) pairs — official
-// declaration_list alternatives are only:  ,ID | ,ID[N] | ID | ID[N]
+// recursively (name, elementCount) collect korbo decl list theke, left to right order
 static void collectDecls(CSubsetParser::Declaration_listContext *d, vector<pair<string, int>> &o)
 {
     if (!d)
@@ -86,7 +85,7 @@ static void collectDecls(CSubsetParser::Declaration_listContext *d, vector<pair<
     o.push_back({d->ID()->getText(), d->LTHIRD() ? stoi(d->CONST_INT()->getText()) : 1});
 }
 
-// (UNCHANGED) parameters, left to right; anonymous params get empty name
+// recursively (type, paramName) collect korbo param list theke
 static void collectParams(CSubsetParser::Parameter_listContext *p, vector<pair<string, string>> &o)
 {
     if (!p)
@@ -97,7 +96,7 @@ static void collectParams(CSubsetParser::Parameter_listContext *p, vector<pair<s
                  p->ID() ? p->ID()->getText() : ""});
 }
 
-// (UNCHANGED) call arguments, left to right
+// recursively arg expr collect korbo
 static void collectArgsRec(CSubsetParser::ArgumentsContext *a,
                            vector<CSubsetParser::Logic_expressionContext *> &o)
 {
@@ -108,9 +107,7 @@ static void collectArgsRec(CSubsetParser::ArgumentsContext *a,
     o.push_back(a->logic_expression());
 }
 
-// CHANGE(2): collectPrintIds REMOVED — official statement rule is PRINTLN LPAREN ID RPAREN.
-
-// ---- local-space pre-scan (UNCHANGED): prologue needs SUB ESP before the body ----
+// aage whole compound stmt walk kore erpore prottek word gunbo
 static int declWords(CSubsetParser::Declaration_listContext *d)
 {
     int w = 0;
@@ -121,7 +118,9 @@ static int declWords(CSubsetParser::Declaration_listContext *d)
     }
     return w;
 }
+
 static int stmtWords(CSubsetParser::StatementContext *s);
+
 static int stmtsWords(CSubsetParser::StatementsContext *s)
 {
     return (s->statements() ? stmtsWords(s->statements()) : 0) +
@@ -139,7 +138,9 @@ static int stmtWords(CSubsetParser::StatementContext *s)
     return w;
 }
 
-// entry point (UNCHANGED): on-the-fly generation, ONE temp file, OUTDEC appended
+// entry point
+// fasm header likhe, data segment likhe, on the fly maintain kore temp.asm e rakhlam
+// sheshe temp file append korlam, ar outdec add korlam
 void CodeGenVisitor::generate(CSubsetParser::StartContext *tree, const string &path)
 {
     asmFile.open(path);
@@ -149,17 +150,20 @@ void CodeGenVisitor::generate(CSubsetParser::StartContext *tree, const string &p
     asmFile << "\nsegment readable executable\n";
     codeFile.close();
     ifstream t("temp.asm");
-    asmFile << t.rdbuf();
+    asmFile << t.rdbuf(); // append streamed code
     t.close();
-    asmFile << OUTDEC_ASM;
+    asmFile << OUTDEC_ASM; // println procedure
     asmFile.close();
 }
 
+// start: program - nothing to emit, just walk the program
 std::any CodeGenVisitor::visitStart(CSubsetParser::StartContext *c)
 {
     visit(c->program());
     return nullptr;
 }
+
+// program: program unit | unit- visits in source, top to bottom order
 std::any CodeGenVisitor::visitProgram(CSubsetParser::ProgramContext *c)
 {
     if (c->program())
@@ -167,6 +171,9 @@ std::any CodeGenVisitor::visitProgram(CSubsetParser::ProgramContext *c)
     visit(c->unit());
     return nullptr;
 }
+
+// unit : var_decl | func_def | func_decl
+// a func_decl is only a prototype, no assembly at all
 std::any CodeGenVisitor::visitUnit(CSubsetParser::UnitContext *c)
 {
     if (c->var_declaration())
@@ -175,9 +182,9 @@ std::any CodeGenVisitor::visitUnit(CSubsetParser::UnitContext *c)
         visit(c->func_definition());
     return nullptr; // func_declaration: prototype, no code
 }
+
 std::any CodeGenVisitor::visitFunc_declaration(CSubsetParser::Func_declarationContext *) { return nullptr; }
 
-// CHANGE(1): no initializer emission any more (grammar has none)
 std::any CodeGenVisitor::visitVar_declaration(CSubsetParser::Var_declarationContext *c)
 {
     vector<pair<string, int>> ds;
@@ -188,22 +195,23 @@ std::any CodeGenVisitor::visitVar_declaration(CSubsetParser::Var_declarationCont
         v.isArray = d.second > 1;
         v.size = d.second;
         if (!inFunction)
-        { // global -> data segment
+        {
+            // global -> data segment
             v.isGlobal = true;
             globals[d.first] = v;
             asmFile << d.first << " dd " << d.second << " dup(0)\n";
         }
         else
-        { // local -> stack slot(s)
-            v.offset = nextLocal;
-            nextLocal -= 4 * d.second;
+        {
+            // local -> stack slot(s)
+            v.offset = nextLocal;      // elem0/scalar slot
+            nextLocal -= 4 * d.second; // grow the frame downward
             locals[d.first] = v;
         }
     }
     return nullptr;
 }
 
-// (UNCHANGED) prologue / body / epilogue, callee-cleanup RET N, main -> sys_exit
 std::any CodeGenVisitor::visitFunc_definition(CSubsetParser::Func_definitionContext *c)
 {
     curFunc = c->ID()->getText();
@@ -212,6 +220,7 @@ std::any CodeGenVisitor::visitFunc_definition(CSubsetParser::Func_definitionCont
     nextParam = 8;
     nextLocal = -4;
     paramCount = 0;
+    // reg params (stack slots) before the body is visited
     vector<pair<string, string>> ps;
     collectParams(c->parameter_list(), ps);
     for (auto &p : ps)
@@ -224,21 +233,23 @@ std::any CodeGenVisitor::visitFunc_definition(CSubsetParser::Func_definitionCont
         if (!p.second.empty())
             locals[p.second] = v;
     }
+    // prescan so the prologue knows the total local space
     int space = 4 * (c->compound_statement()->statements() ? stmtsWords(c->compound_statement()->statements()) : 0);
-    emitLabel(curFunc);
-    emit("PUSH EBP");
-    emit("MOV EBP, ESP");
-    emit("SUB ESP, " + to_string(space));
-    visit(c->compound_statement());
-    emitLabel(curFunc + "_exit");
+    emitLabel(curFunc);                   // func entry level
+    emit("PUSH EBP");                     // save caller's fp
+    emit("MOV EBP, ESP");                 // establish frame
+    emit("SUB ESP, " + to_string(space)); // allocate locals
+    visit(c->compound_statement());       // stream the body
+    emitLabel(curFunc + "_exit");         // return stmt jump here
     if (curFunc == "main")
     {
+        // main terminated the process, sys_exit(0)
         emit("MOV EAX, 1");
         emit("XOR EBX, EBX");
         emit("INT 0x80");
     }
-    emit("ADD ESP, " + to_string(space));
-    emit("POP EBP");
+    emit("ADD ESP, " + to_string(space)); // release locals
+    emit("POP EBP");                      // restore caller's frame
     emit("RET " + to_string(paramCount * 4));
     codeFile << "\n";
     inFunction = false;
@@ -246,6 +257,8 @@ std::any CodeGenVisitor::visitFunc_definition(CSubsetParser::Func_definitionCont
     return nullptr;
 }
 
+// compound stmt/stmts: walk children in order
+// no scopes are needed for codegen, every local lives in the func frame
 std::any CodeGenVisitor::visitCompound_statement(CSubsetParser::Compound_statementContext *c)
 {
     if (c->statements())
@@ -265,15 +278,13 @@ std::any CodeGenVisitor::visitExpression_statement(CSubsetParser::Expression_sta
     return nullptr;
 }
 
-// ================= statements: FULL grammar (Phase 1 + Phase 2) =================
+// statements full
 std::any CodeGenVisitor::visitStatement(CSubsetParser::StatementContext *c)
 {
     if (c->var_declaration())
         return visit(c->var_declaration());
     if (c->compound_statement())
         return visit(c->compound_statement());
-
-    // CHANGE(2): println takes a SINGLE ID again (println_list removed)
     if (c->PRINTLN())
     {
         VarInfo v;
@@ -288,7 +299,6 @@ std::any CodeGenVisitor::visitStatement(CSubsetParser::StatementContext *c)
         emit("POP EAX");
         return nullptr;
     }
-    // CHANGE(9): line annotation added
     if (c->RETURN())
     {
         comment("Line " + to_string(c->getStart()->getLine()) + ": return");
@@ -296,8 +306,6 @@ std::any CodeGenVisitor::visitStatement(CSubsetParser::StatementContext *c)
         emit("JMP " + curFunc + "_exit");
         return nullptr;
     }
-    // CHANGE(8): Phase-2 control flow RE-ENABLED (was inside /* */ in your file)
-    // CHANGE(9): each block carries its source-line annotation (spec requirement)
     if (c->IF() && c->ELSE())
     {
         comment("Line " + to_string(c->getStart()->getLine()) + ": if-else");
@@ -342,16 +350,19 @@ std::any CodeGenVisitor::visitStatement(CSubsetParser::StatementContext *c)
         genExprStmt(c->expression_statement(0)); // init
         string Ls = newLabel(), Lend = newLabel();
         emitLabel(Ls);
-        genExprStmt(c->expression_statement(1)); // condition
-        emit("TEST EAX, EAX");
-        emit("JE " + Lend);
+        if (c->expression_statement(1)->expression()) // empty condition == always true
+        {
+            genExprStmt(c->expression_statement(1));
+            emit("TEST EAX, EAX");
+            emit("JE " + Lend);
+        }
         visit(c->statement(0));         // body
         genExpression(c->expression()); // increment
         emit("JMP " + Ls);
         emitLabel(Lend);
         return nullptr;
     }
-    // CHANGE(9): annotation for plain expression statements
+    // for bare semicolons
     if (!c->expression_statement().empty())
     {
         comment("Line " + to_string(c->getStart()->getLine()) + ": expression_statement");
@@ -360,14 +371,13 @@ std::any CodeGenVisitor::visitStatement(CSubsetParser::StatementContext *c)
     return nullptr;
 }
 
-// ================= expressions (official rules only) =================
+// expressions
 void CodeGenVisitor::genExprStmt(CSubsetParser::Expression_statementContext *es)
 {
     if (es && es->expression())
         genExpression(es->expression());
 }
 
-// CHANGE(3): COMPOUNDOP and COMMA branches REMOVED (not in the official grammar)
 void CodeGenVisitor::genExpression(CSubsetParser::ExpressionContext *e)
 {
     if (!e)
@@ -378,7 +388,6 @@ void CodeGenVisitor::genExpression(CSubsetParser::ExpressionContext *e)
         genLogic(e->logic_expression());
 }
 
-// CHANGE(6): array-assignment branch RE-ENABLED (was commented out in your file)
 void CodeGenVisitor::genAssign(CSubsetParser::VariableContext *l, CSubsetParser::Logic_expressionContext *r)
 {
     VarInfo v;
@@ -387,8 +396,8 @@ void CodeGenVisitor::genAssign(CSubsetParser::VariableContext *l, CSubsetParser:
     if (v.isArray && l->LTHIRD())
     {
         genLogic(r);                    // RHS first (it may clobber ESI/EBX/EAX)
-        emit("PUSH EAX");               // park the value
-        genExpression(l->expression()); // index evaluated exactly once
+        emit("PUSH EAX");               // save it
+        genExpression(l->expression()); // now compute LHS byte offset
         emit("MOV EBX, 4");
         emit("MUL EBX");
         if (v.isGlobal)
@@ -415,7 +424,7 @@ void CodeGenVisitor::genAssign(CSubsetParser::VariableContext *l, CSubsetParser:
     }
 }
 
-// CHANGE(6): array-read branch RE-ENABLED
+// loading a var val into EAX, phase 1: scalar loads only + phase 2: did the array as well
 void CodeGenVisitor::genLoadVariable(CSubsetParser::VariableContext *v)
 {
     VarInfo vi;
@@ -445,8 +454,7 @@ void CodeGenVisitor::genLoadVariable(CSubsetParser::VariableContext *v)
         emit("MOV EAX, [" + ebpOff(vi.offset) + "]");
 }
 
-// CHANGE(4): back to the official single level  rel LOGICOP rel  (and_expression
-//            split + genAnd REMOVED); short-circuit kept per spec
+// logic_expr
 void CodeGenVisitor::genLogic(CSubsetParser::Logic_expressionContext *c)
 {
     if (c->LOGICOP())
@@ -465,7 +473,7 @@ void CodeGenVisitor::genLogic(CSubsetParser::Logic_expressionContext *c)
         genRel(c->rel_expression(0));
 }
 
-// CHANGE(5): official rule is  simple RELOP simple  (left-recursive version removed)
+// rel_expr - CMP + signed conditional jump producing a boolean
 void CodeGenVisitor::genRel(CSubsetParser::Rel_expressionContext *c)
 {
     if (c->RELOP())
@@ -487,7 +495,7 @@ void CodeGenVisitor::genRel(CSubsetParser::Rel_expressionContext *c)
         genSimple(c->simple_expression(0)); // left
         emit("POP EBX");
         emit("CMP EAX, EBX");
-        emit(j + " " + Lt);
+        emit(j + " " + Lt); // true -> 1
         emit("MOV EAX, 0");
         emit("JMP " + Le);
         emitLabel(Lt);
@@ -498,7 +506,7 @@ void CodeGenVisitor::genRel(CSubsetParser::Rel_expressionContext *c)
         genSimple(c->simple_expression(0));
 }
 
-// (UNCHANGED) ADD/SUB, MUL/DIV/MOD, unary -, NOT
+// simple expr - ADD/SUB via right first push, left in EAX, POP EBX
 void CodeGenVisitor::genSimple(CSubsetParser::Simple_expressionContext *c)
 {
     if (c->ADDOP())
@@ -513,29 +521,32 @@ void CodeGenVisitor::genSimple(CSubsetParser::Simple_expressionContext *c)
     else
         genTerm(c->term());
 }
+
+// term - MUL/DIV/MOD. DIV needs EDX zeroed; MOD takes the remainder.
 void CodeGenVisitor::genTerm(CSubsetParser::TermContext *c)
 {
     if (c->MULOP())
     {
         string op = c->MULOP()->getText();
-        genUnary(c->unary_expression());
+        genUnary(c->unary_expression()); // right opp
         emit("PUSH EAX");
-        genTerm(c->term());
+        genTerm(c->term()); // left operand, dividend
         emit("POP EBX");
         if (op == "*")
             emit("MUL EBX");
         else
         {
-            emit("XOR EDX, EDX");
+            emit("XOR EDX, EDX"); // clear high half for DIV
             emit("DIV EBX");
             if (op == "%")
-                emit("MOV EAX, EDX");
+                emit("MOV EAX, EDX"); // remainder becomes the value
         }
     }
     else
         genUnary(c->unary_expression());
 }
-// CHANGE(7): prefix ++/-- branch REMOVED (official unary_expression = ADDOP | NOT | factor)
+
+// unary_expression - unary minus (NEG) and logical NOT(TEST+jumps)
 void CodeGenVisitor::genUnary(CSubsetParser::Unary_expressionContext *c)
 {
     if (c->ADDOP())
@@ -543,9 +554,11 @@ void CodeGenVisitor::genUnary(CSubsetParser::Unary_expressionContext *c)
         genUnary(c->unary_expression());
         if (c->ADDOP()->getText() == "-")
             emit("NEG EAX");
+        // unary '+'
     }
     else if (c->NOT())
     {
+        // !x : 1 if x==0 else 0
         genUnary(c->unary_expression());
         string Lt = newLabel(), Le = newLabel();
         emit("TEST EAX, EAX");
@@ -560,14 +573,16 @@ void CodeGenVisitor::genUnary(CSubsetParser::Unary_expressionContext *c)
         genFactor(c->factor());
 }
 
-// CHANGE(6): postfix ++/-- array branch RE-ENABLED
+// factor- vars, calls, brackets
 void CodeGenVisitor::genFactor(CSubsetParser::FactorContext *c)
 {
+    // plain var
     if (c->variable() && !c->INCOP() && !c->DECOP())
     {
         genLoadVariable(c->variable());
         return;
     }
+    // postfix ++/--; PUSH old, INC/DEC memory, POP old
     if (c->variable() && (c->INCOP() || c->DECOP()))
     {
         VarInfo v;
@@ -595,7 +610,9 @@ void CodeGenVisitor::genFactor(CSubsetParser::FactorContext *c)
         emit("POP EAX"); // result = old value
         return;
     }
-    if (c->ID() && c->LPAREN()) // call: args right-to-left, callee cleanup
+
+    // call: args right-to-left, callee cleanup
+    if (c->ID() && c->LPAREN()) 
     {
         vector<CSubsetParser::Logic_expressionContext *> a;
         if (c->argument_list() && c->argument_list()->arguments())
@@ -605,19 +622,21 @@ void CodeGenVisitor::genFactor(CSubsetParser::FactorContext *c)
             genLogic(*it);
             emit("PUSH EAX");
         }
+        // return value arrives in EAX
         emit("CALL " + c->ID()->getText());
         return;
     }
     if (c->LPAREN())
     {
         genExpression(c->expression());
-        return;
+        return; // expr
     }
     if (c->CONST_INT())
     {
         emit("MOV EAX, " + c->CONST_INT()->getText());
         return;
     }
+    // floats not required by the spec
     if (c->CONST_FLOAT())
     {
         emit("MOV EAX, " + to_string((int)stod(c->CONST_FLOAT()->getText())));

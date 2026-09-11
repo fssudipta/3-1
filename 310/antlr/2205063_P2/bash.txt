@@ -1,0 +1,18 @@
+$ git clone https://github.com/Irtiaz/antlr4.git
+$ cd antlr4
+$ cd runtime/Cpp
+$ mkdir build && cd build
+$ cmake ..
+$ make
+$ sudo make install
+
+$ python3 -m venv antlr4_venv           # this creates virtual environment
+$ source ./antlr4_venv/bin/activate     # for environment activation
+
+$ pip install antlr4-tools
+$ antlr4 -v 4.13.2
+
+$ antlr4 -v 4.13.2 -Dlanguage=Cpp -visitor -no-listener CSubset.g4
+$ chmod +x run-script.sh clean-script.sh 
+$ ./clean-script.sh
+$ ./run-script.sh test1_i.c
