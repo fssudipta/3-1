@@ -17,3 +17,11 @@
 #define TIME_LIMIT_1 4
 #define WAIT_THRESH 6
 #define DEFAULT_TICKETS 10 
+
+// section C2
+#define MIN_PRIORITY 1
+#define MAX_PRIORITY 10
+#define DEFAULT_PRIORITY 5
+#define RESCUE_THRESH 20
+#define BUDGET_UNIT 2
+#define BASE_QUANTUM 2

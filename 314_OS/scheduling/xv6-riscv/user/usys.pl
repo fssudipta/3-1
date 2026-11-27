@@ -39,3 +39,5 @@ entry("uptime");
 # // sudipta
 entry("settickets");
 entry("getpinfo");
+entry("setpriority");
+entry("getpriority");

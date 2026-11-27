@@ -116,4 +116,11 @@ struct proc {
   uint queue_ticks[2];
   uint wait_start;
   int slice_left;
+  // section C2
+  int priority;
+  int wait_score;
+  int waitcnt;
+  int budget;
+  int usage;
+  int quantum_left;
 };

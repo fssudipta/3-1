@@ -26,6 +26,8 @@ int uptime(void);
 // sudipta
 int settickets(int);
 int getpinfo(struct pstat*);
+int setpriority(int);
+int getpriority(void);
 
 // ulib.c
 int stat(const char*, struct stat*);
